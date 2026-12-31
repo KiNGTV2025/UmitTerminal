@@ -27,6 +27,9 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 import java.util.Locale;
 
 /** Seçilen, paylaşılan veya "birlikte aç" ile gelen .py dosyasını yeni bir oturumda çalıştırır. */
@@ -74,7 +77,51 @@ public class UmitPyActivity extends AppCompatActivity {
         if (kod == IZIN) dosyaSec(); // reddedilirse de seçici denenir
     }
 
+    /** Telefondaki ve ev klasöründeki .py dosyalarını listeler; başka uygulamanın seçicisine gerek kalmaz. */
     private void dosyaSec() {
+        new Thread(() -> {
+            List<File> liste = new ArrayList<>();
+            tara(Environment.getExternalStorageDirectory(), 4, liste);
+            tara(new File(TermuxConstants.TERMUX_HOME_DIR_PATH), 4, liste);
+            Collections.sort(liste, (x, y) -> Long.compare(y.lastModified(), x.lastModified()));
+            runOnUiThread(() -> listele(liste));
+        }).start();
+    }
+
+    private static void tara(File klasor, int derinlik, List<File> liste) {
+        File[] icerik = klasor.listFiles();
+        if (icerik == null) return;
+        for (File f : icerik) {
+            String ad = f.getName().toLowerCase(Locale.ROOT);
+            if (f.isDirectory()) {
+                // gizli klasörler, uygulama verileri ve bağlantılar (~/storage) atlanır
+                if (derinlik > 0 && !ad.startsWith(".") && !ad.equals("android") && !ad.equals("storage"))
+                    tara(f, derinlik - 1, liste);
+            } else if (ad.endsWith(".py") || ad.endsWith(".pyw")) {
+                liste.add(f);
+            }
+        }
+    }
+
+    private void listele(List<File> liste) {
+        if (isFinishing() || isDestroyed()) return;
+        if (liste.isEmpty()) {
+            sistemSecici();
+            return;
+        }
+        String[] adlar = new String[liste.size()];
+        for (int i = 0; i < adlar.length; i++)
+            adlar[i] = liste.get(i).getName() + "\n" + liste.get(i).getParent();
+        new AlertDialog.Builder(this)
+            .setTitle("Çalıştırılacak Python dosyası")
+            .setItems(adlar, (d, i) -> calistir(liste.get(i)))
+            .setNeutralButton("Başka yerden seç", (d, w) -> sistemSecici())
+            .setNegativeButton(android.R.string.cancel, (d, w) -> finish())
+            .setOnCancelListener(d -> finish())
+            .show();
+    }
+
+    private void sistemSecici() {
             Intent sec = new Intent(Intent.ACTION_OPEN_DOCUMENT);
             sec.addCategory(Intent.CATEGORY_OPENABLE);
             sec.setType("*/*");
