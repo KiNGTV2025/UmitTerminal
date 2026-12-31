@@ -152,7 +152,7 @@ public final class UmitKomutlar {
         CharSequence[] satirlar = new CharSequence[liste.length];
         for (int i = 0; i < liste.length; i++) {
             int bas = GUNCELLE.equals(liste[i][0]) ? UmitDil.c("Güncellemeyi denetle").length() : liste[i][0].length();
-            SpannableString s = new SpannableString((GUNCELLE.equals(liste[i][0]) ? UmitDil.c("Güncellemeyi denetle") + "\n" : liste[i][0] + "\n" + liste[i][1]));
+            SpannableString s = new SpannableString((GUNCELLE.equals(liste[i][0]) ? UmitDil.c("Güncellemeyi denetle") + "\n" : liste[i][0] + "\n" + UmitDil.c(liste[i][1])));
             s.setSpan(new ForegroundColorSpan(UmitTema.soluk()), bas, s.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
             s.setSpan(new RelativeSizeSpan(0.8f), bas, s.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
             satirlar[i] = s;
@@ -174,7 +174,7 @@ public final class UmitKomutlar {
         // Basılı tutunca favorilere ekler
         pencere.getListView().setOnItemLongClickListener((p, v, i, id) -> {
             if (GUNCELLE.equals(liste[i][0])) return true;
-            UmitFavoriler.ekle(activity, liste[i][1], liste[i][0]);
+            UmitFavoriler.ekle(activity, UmitDil.c(liste[i][1]), liste[i][0]);
             return true;
         });
     }

@@ -27,12 +27,19 @@ import com.termux.shared.theme.NightMode;
 public class SettingsActivity extends AppCompatActivity {
 
     @Override
+    protected void attachBaseContext(android.content.Context c) {
+        super.attachBaseContext(com.termux.app.umit.UmitDil.sar(c));
+    }
+
+    @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
         AppCompatActivityUtils.setNightMode(this, NightMode.getAppNightMode().getName(), true);
 
         setContentView(R.layout.activity_settings);
+        // Parçalar eklenmeden önce kaydedilmeli
+        com.termux.app.umit.UmitTema.ayarlar(this);
         if (savedInstanceState == null) {
             getSupportFragmentManager()
                 .beginTransaction()
@@ -42,6 +49,9 @@ public class SettingsActivity extends AppCompatActivity {
 
         AppCompatActivityUtils.setToolbar(this, com.termux.shared.R.id.toolbar);
         AppCompatActivityUtils.setShowBackButtonInActionBar(this, true);
+        androidx.appcompat.widget.Toolbar cubuk = findViewById(com.termux.shared.R.id.toolbar);
+        if (cubuk != null && cubuk.getNavigationIcon() != null)
+            cubuk.getNavigationIcon().mutate().setTint(com.termux.app.umit.UmitTema.vurgu());
     }
 
     @Override
@@ -113,7 +123,7 @@ public class SettingsActivity extends AppCompatActivity {
                     new Thread() {
                         @Override
                         public void run() {
-                            String title = "Hakkında";
+                            String title = com.termux.app.umit.UmitDil.c("Hakkında");
 
                             StringBuilder aboutString = new StringBuilder();
                             aboutString.append(TermuxUtils.getAppInfoMarkdownString(context, TermuxUtils.AppInfoMode.TERMUX_AND_PLUGIN_PACKAGES));

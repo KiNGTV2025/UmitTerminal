@@ -31,6 +31,11 @@ import java.util.Locale;
 /** Basit dosya yöneticisi: dokun = aç, basılı tut = işlemler. Kumandayla da kullanılır. */
 public class UmitDosyaActivity extends AppCompatActivity {
 
+    @Override
+    protected void attachBaseContext(android.content.Context c) {
+        super.attachBaseContext(com.termux.app.umit.UmitDil.sar(c));
+    }
+
     private File klasor;
     private TextView yol;
     private ListView liste;
@@ -127,7 +132,7 @@ public class UmitDosyaActivity extends AppCompatActivity {
                 ad.setText((f.isDirectory() ? "📁  " : "📄  ") + f.getName());
                 ad.setTextColor(UmitTema.yazi());
                 TextView bilgi = v.findViewById(android.R.id.text2);
-                bilgi.setText(f.isDirectory() ? "Klasör" : Formatter.formatShortFileSize(getContext(), f.length()));
+                bilgi.setText(f.isDirectory() ? UmitDil.c("Klasör") : Formatter.formatShortFileSize(getContext(), f.length()));
                 bilgi.setTextColor(UmitTema.soluk());
                 return v;
             }
@@ -160,7 +165,7 @@ public class UmitDosyaActivity extends AppCompatActivity {
                     case "Sil":
                         UmitTema.goster(new AlertDialog.Builder(this)
                             .setTitle("Silinsin mi?")
-                            .setMessage(f.getPath() + "\n\nBu işlem geri alınamaz.")
+                            .setMessage(f.getPath() + "\n\n" + UmitDil.c("Bu işlem geri alınamaz."))
                             .setPositiveButton("Sil", (p, w) -> {
                                 if (!sil(f)) mesaj("Silinemedi");
                                 yenile();
@@ -230,6 +235,6 @@ public class UmitDosyaActivity extends AppCompatActivity {
     }
 
     private void mesaj(String m) {
-        Toast.makeText(this, m, Toast.LENGTH_LONG).show();
+        Toast.makeText(this, UmitDil.c(m), Toast.LENGTH_LONG).show();
     }
 }

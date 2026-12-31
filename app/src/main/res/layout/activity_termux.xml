@@ -61,7 +61,7 @@
                 android:fontFamily="sans-serif-thin"
                 android:letterSpacing="0.1"
                 android:id="@+id/umit_alt_ad"
-                android:text="TERMİNAL"
+                android:text="@string/umit_terminal_yazi"
                 android:textColor="#A9CDB2"
                 android:textSize="11sp" />
         </LinearLayout>

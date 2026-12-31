@@ -82,6 +82,11 @@ import java.util.Arrays;
  */
 public final class TermuxActivity extends AppCompatActivity implements ServiceConnection {
 
+    @Override
+    protected void attachBaseContext(android.content.Context c) {
+        super.attachBaseContext(com.termux.app.umit.UmitDil.sar(c));
+    }
+
     /**
      * The connection to the {@link TermuxService}. Requested in {@link #onCreate(Bundle)} with a call to
      * {@link #bindService(Intent, ServiceConnection, int)}, and obtained and stored in
@@ -980,6 +985,8 @@ public final class TermuxActivity extends AppCompatActivity implements ServiceCo
             mExtraKeysView.setButtonColors(yazi, vurgu, 0, (vurgu & 0x00FFFFFF) | 0x44000000);
             mExtraKeysView.reload(mTermuxTerminalExtraKeys.getExtraKeysInfo(), mTerminalToolbarDefaultHeight);
         }
+
+        com.termux.app.umit.UmitTema.cerceve(findViewById(R.id.activity_termux_root_view));
 
         View cekmece = findViewById(R.id.left_drawer);
         cekmece.setBackgroundColor(com.termux.app.umit.UmitTema.zemin());

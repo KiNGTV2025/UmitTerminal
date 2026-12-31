@@ -723,7 +723,7 @@ public final class TermuxService extends Service implements AppShell.AppShellCli
             TermuxAppSharedPreferences preferences = TermuxAppSharedPreferences.build(this);
             if (preferences == null) return;
             if (preferences.arePluginErrorNotificationsEnabled(false))
-                Logger.showToast(this, this.getString(R.string.error_display_over_other_apps_permission_not_granted_to_start_terminal), true);
+                Logger.showToast(this, com.termux.app.umit.UmitDil.sar(this).getString(R.string.error_display_over_other_apps_permission_not_granted_to_start_terminal), true);
         }
     }
 
@@ -780,7 +780,7 @@ public final class TermuxService extends Service implements AppShell.AppShellCli
 
 
     private Notification buildNotification() {
-        Resources res = getResources();
+        Resources res = com.termux.app.umit.UmitDil.sar(this).getResources();
 
         // Set pending intent to be launched when notification is clicked
         Intent notificationIntent = TermuxActivity.newInstance(this);
@@ -790,13 +790,13 @@ public final class TermuxService extends Service implements AppShell.AppShellCli
         // Set notification text
         int sessionCount = getTermuxSessionsSize();
         int taskCount = mShellManager.mTermuxTasks.size();
-        String notificationText = sessionCount + " oturum";
+        String notificationText = sessionCount + " " + com.termux.app.umit.UmitDil.c("oturum");
         if (taskCount > 0) {
-            notificationText += ", " + taskCount + " görev";
+            notificationText += ", " + taskCount + " " + com.termux.app.umit.UmitDil.c("görev");
         }
 
         final boolean wakeLockHeld = mWakeLock != null;
-        if (wakeLockHeld) notificationText += " (uyanık tutuluyor)";
+        if (wakeLockHeld) notificationText += " " + com.termux.app.umit.UmitDil.c("(uyanık tutuluyor)");
 
 
         // Set notification priority

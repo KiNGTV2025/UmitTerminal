@@ -35,13 +35,18 @@ import java.util.Locale;
 /** Seçilen, paylaşılan veya "birlikte aç" ile gelen .py dosyasını yeni bir oturumda çalıştırır. */
 public class UmitPyActivity extends AppCompatActivity {
 
+    @Override
+    protected void attachBaseContext(android.content.Context c) {
+        super.attachBaseContext(com.termux.app.umit.UmitDil.sar(c));
+    }
+
     private static final int DOSYA_SEC = 1;
     private static final int IZIN = 2;
 
     /** $1 dosya yoludur; yol komut metnine gömülmez. */
-    private static final String CALISTIR =
+    private static final String CALISTIR_BAS =
         "trap : INT; k=\"$PREFIX/libexec/umit/calistir.py\"; [ -f \"$k\" ] || k=; python ${k:+\"$k\"} \"$1\"; kod=$?; trap - INT; " +
-        "echo; echo \"[ÜmitTerminal] çıkış kodu: $kod\"; exec bash -l";
+        "echo; echo \"[ÜmitTerminal] ";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -49,7 +54,7 @@ public class UmitPyActivity extends AppCompatActivity {
         if (savedInstanceState != null) return; // seçici veya onay penceresi zaten açıktı
 
         if (!new File(TermuxConstants.TERMUX_BIN_PREFIX_DIR_PATH, "python").exists()) {
-            Toast.makeText(this, "Önce kurulum tamamlanmalı, sonra tekrar deneyin.", Toast.LENGTH_LONG).show();
+            Toast.makeText(this, UmitDil.c("Önce kurulum tamamlanmalı, sonra tekrar deneyin."), Toast.LENGTH_LONG).show();
             startActivity(new Intent(this, TermuxActivity.class));
             finish();
             return;
@@ -128,7 +133,7 @@ public class UmitPyActivity extends AppCompatActivity {
             try {
                 startActivityForResult(sec, DOSYA_SEC);
             } catch (Exception e) {
-                hata("Bu cihazda dosya seçici yok. Terminalde: python dosya.py");
+                hata(UmitDil.c("Bu cihazda dosya seçici yok. Terminalde: python dosya.py"));
             }
     }
 
@@ -148,14 +153,13 @@ public class UmitPyActivity extends AppCompatActivity {
             String ad = yerel != null ? yerel.getName() : gorunenAd(uri);
             String kucuk = ad.toLowerCase(Locale.ROOT);
             if (!kucuk.endsWith(".py") && !kucuk.endsWith(".pyw")) {
-                hata("Bu bir Python dosyası değil: " + ad);
+                hata(UmitDil.c("Bu bir Python dosyası değil:") + " " + ad);
                 return;
             }
 
             String aciklama = yerel != null
                 ? yerel.getAbsolutePath()
-                : ad + "\n\nDosya ~/gelen klasörüne kopyalanacak. Yanındaki diğer modüller kopyalanmaz; "
-                    + "yerinde çalıştırmak için terminalde bir kez termux-setup-storage yazın.";
+                : ad + "\n\n" + UmitDil.c("Dosya ~/gelen klasörüne kopyalanacak. Yanındaki diğer modüller kopyalanmaz; yerinde çalıştırmak için terminalde bir kez termux-setup-storage yazın.");
 
             UmitTema.goster(new AlertDialog.Builder(this)
                 .setTitle("Bu dosya çalıştırılsın mı?")
@@ -164,7 +168,7 @@ public class UmitPyActivity extends AppCompatActivity {
                     try {
                         calistir(yerel != null ? yerel : kopyala(uri, ad));
                     } catch (Exception e) {
-                        hata("Dosya okunamadı. Silinmiş veya taşınmış olabilir; klasöründen yeniden seçin.\n" + e.getMessage() + "\nKaynak: " + uri.getAuthority());
+                        hata(UmitDil.c("Dosya okunamadı. Silinmiş veya taşınmış olabilir; klasöründen yeniden seçin.") + "\n" + e.getMessage() + "\n" + UmitDil.c("Kaynak:") + " " + uri.getAuthority());
                     }
                 })
                 .setNegativeButton(android.R.string.cancel, (d, w) -> finish())
@@ -232,10 +236,10 @@ public class UmitPyActivity extends AppCompatActivity {
     private File kopyala(Uri uri, String ad) throws IOException {
         File klasor = new File(TermuxConstants.TERMUX_HOME_DIR_PATH, "gelen");
         if (!klasor.isDirectory() && !klasor.mkdirs())
-            throw new IOException("Klasör oluşturulamadı: " + klasor);
+            throw new IOException(UmitDil.c("Klasör oluşturulamadı") + ": " + klasor);
         File hedef = new File(klasor, ad);
         try (InputStream in = getContentResolver().openInputStream(uri)) {
-            if (in == null) throw new IOException("Dosya açılamadı");
+            if (in == null) throw new IOException(UmitDil.c("Dosya açılamadı"));
             try (OutputStream out = new FileOutputStream(hedef)) {
                 byte[] tampon = new byte[8192];
                 int n;
@@ -250,7 +254,7 @@ public class UmitPyActivity extends AppCompatActivity {
             UriUtils.getFileUri(TermuxConstants.TERMUX_BIN_PREFIX_DIR_PATH + "/bash"));
         i.setClass(this, TermuxService.class);
         i.putExtra(TERMUX_SERVICE.EXTRA_ARGUMENTS,
-            new String[]{"-l", "-c", CALISTIR, "umitpy", dosya.getAbsolutePath()});
+            new String[]{"-l", "-c", CALISTIR_BAS + UmitDil.c("çıkış kodu") + ": $kod\"; exec bash -l", "umitpy", dosya.getAbsolutePath()});
         i.putExtra(TERMUX_SERVICE.EXTRA_WORKDIR, dosya.getParent());
         i.putExtra(TERMUX_SERVICE.EXTRA_SHELL_NAME, dosya.getName());
         // Ekranı kendimiz açıyoruz; böylece "diğer uygulamaların üzerinde göster" izni gerekmez.

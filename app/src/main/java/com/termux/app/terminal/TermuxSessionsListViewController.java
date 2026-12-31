@@ -53,7 +53,7 @@ public class TermuxSessionsListViewController extends ArrayAdapter<TermuxSession
 
         TerminalSession sessionAtRow = getItem(position).getTerminalSession();
         if (sessionAtRow == null) {
-            sessionTitleView.setText("boş oturum");
+            sessionTitleView.setText(com.termux.app.umit.UmitDil.c("boş oturum"));
             return sessionRowView;
         }
 
@@ -105,11 +105,11 @@ public class TermuxSessionsListViewController extends ArrayAdapter<TermuxSession
         final TermuxSession selectedSession = getItem(position);
         TerminalSession session = selectedSession.getTerminalSession();
         new androidx.appcompat.app.AlertDialog.Builder(mActivity)
-            .setTitle("Oturum " + (position + 1))
-            .setMessage("Bu oturum silinsin mi? Çalışan işlem sonlandırılır.")
-            .setPositiveButton("Sil", (d, w) -> mActivity.getTermuxTerminalSessionClient().oturumuSil(session))
-            .setNeutralButton("Yeniden adlandır", (d, w) -> mActivity.getTermuxTerminalSessionClient().renameSession(session))
-            .setNegativeButton("İptal", null)
+            .setTitle(com.termux.app.umit.UmitDil.c("Oturum") + " " + (position + 1))
+            .setMessage(com.termux.app.umit.UmitDil.c("Bu oturum silinsin mi? Çalışan işlem sonlandırılır."))
+            .setPositiveButton(com.termux.app.umit.UmitDil.c("Sil"), (d, w) -> mActivity.getTermuxTerminalSessionClient().oturumuSil(session))
+            .setNeutralButton(com.termux.app.umit.UmitDil.c("Yeniden adlandır"), (d, w) -> mActivity.getTermuxTerminalSessionClient().renameSession(session))
+            .setNegativeButton(com.termux.app.umit.UmitDil.c("İptal"), null)
             .show();
         return true;
     }

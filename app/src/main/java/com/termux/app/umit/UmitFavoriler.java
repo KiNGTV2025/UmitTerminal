@@ -52,7 +52,7 @@ final class UmitFavoriler {
         JSONArray a = oku(c);
         ekleDiziye(a, ad, komut, false);
         yaz(c, a);
-        Toast.makeText(c, "Favorilere eklendi", Toast.LENGTH_SHORT).show();
+        Toast.makeText(c, UmitDil.c("Favorilere eklendi"), Toast.LENGTH_SHORT).show();
     }
 
     static void goster(TermuxActivity activity) {
@@ -60,7 +60,7 @@ final class UmitFavoriler {
         String[] adlar = new String[a.length()];
         for (int i = 0; i < a.length(); i++) {
             JSONObject o = a.optJSONObject(i);
-            adlar[i] = o.optString("ad") + "\n" + o.optString("komut");
+            adlar[i] = UmitDil.c(o.optString("ad")) + "\n" + o.optString("komut");
         }
         AlertDialog pencere = new AlertDialog.Builder(activity)
             .setTitle("Favoriler (düzenlemek için basılı tutun)")

@@ -38,6 +38,28 @@ public final class UmitGorunum {
     /** ad, arka plan, yazı, imleç */
     private static final String[][] TEMALAR = {
         {"Ümit yeşil cam (varsayılan)"},
+        // Tvizle temaları: 9 ana + 12 takım/renk teması
+        {"Amber (TV varsayılanı)", "#180b00", "#fff8f0", "#f97316"},
+        {"MaviNeon", "#000d14", "#eafcff", "#22d3ee"},
+        {"Netflix", "#140303", "#fdf5f5", "#e50914"},
+        {"Spotify", "#0a1712", "#f2fff6", "#1db954"},
+        {"Ocean", "#04101f", "#eef4ff", "#2563eb"},
+        {"Premium", "#120e08", "#faf5e9", "#c9a24b"},
+        {"Beyaz", "#fffaf0", "#231a05", "#ea580c"},
+        {"Mor", "#130a1e", "#f6f0ff", "#9333ea"},
+        {"Pembe", "#1d040f", "#fff0f7", "#ec4899"},
+        {"Klasik Koyu", "#0a0a0f", "#ffffff", "#00ff88"},
+        {"Premium Gold", "#141210", "#f5efe0", "#D4AF37"},
+        {"Mor ve Beyaz", "#1c1c2b", "#ffffff", "#B47AFF"},
+        {"Galatasaray", "#5f0213", "#ffffff", "#FDB913"},
+        {"Fenerbahçe", "#001a40", "#ffffff", "#FFFF00"},
+        {"Beşiktaş", "#000000", "#ffffff", "#ffffff"},
+        {"Trabzonspor", "#560410", "#ffffff", "#3BB4E5"},
+        {"Türkiye", "#2e0205", "#ffffff", "#E30A17"},
+        {"Bursaspor", "#052e16", "#ffffff", "#44b366"},
+        {"Eskişehirspor", "#1f0304", "#ffffff", "#bd151b"},
+        {"Ümit Blue", "#0f2027", "#ffffff", "#00d2ff"},
+        {"Sakarya", "#000000", "#ffffff", "#00ff00"},
         {"Dracula", "#282a36", "#f8f8f2", "#ff79c6"},
         {"Nord", "#2e3440", "#d8dee9", "#88c0d0"},
         {"Matrix", "#000000", "#33ff66", "#33ff66"},
@@ -94,7 +116,7 @@ public final class UmitGorunum {
         CharSequence[] adlar = new CharSequence[TEMALAR.length];
         for (int i = 0; i < adlar.length; i++) {
             String[] t = TEMALAR[i];
-            SpannableString s = new SpannableString("●●●  " + t[0]);
+            SpannableString s = new SpannableString("●●●  " + UmitDil.c(t[0]));
             for (int k = 0; k < 3; k++)
                 s.setSpan(new ForegroundColorSpan(Color.parseColor(t.length == 1 ? "#45E06A" : t[k + 1])), k, k + 1, 0);
             adlar[i] = s;
@@ -105,7 +127,7 @@ public final class UmitGorunum {
             try {
                 yedekle(f);
                 if (t.length == 1) {
-                    if (f.exists() && !f.delete()) throw new IOException("Silinemedi");
+                    if (f.exists() && !f.delete()) throw new IOException(UmitDil.c("Silinemedi"));
                 } else {
                     yaz(f, "background=" + t[1] + "\nforeground=" + t[2] + "\ncursor=" + t[3]
                         + "\ncolor2=" + t[3] + "\ncolor10=" + t[3] + "\n");
@@ -121,7 +143,7 @@ public final class UmitGorunum {
         List<File> liste = new ArrayList<>();
         try {
             File klasor = new File(activity.getFilesDir(), "fontlar");
-            if (!klasor.isDirectory() && !klasor.mkdirs()) throw new IOException("Klasör oluşturulamadı");
+            if (!klasor.isDirectory() && !klasor.mkdirs()) throw new IOException(UmitDil.c("Klasör oluşturulamadı"));
             for (String ad : activity.getAssets().list("fontlar")) {
                 if (!ad.endsWith(".ttf")) continue;
                 File f = new File(klasor, ad);
@@ -141,7 +163,7 @@ public final class UmitGorunum {
             for (File f : sistem)
                 if (f.getName().toLowerCase(Locale.ROOT).contains("mono")) liste.add(f);
         String[] adlar = new String[liste.size() + 1];
-        adlar[0] = "Varsayılan";
+        adlar[0] = UmitDil.c("Varsayılan");
         for (int i = 0; i < liste.size(); i++) adlar[i + 1] = liste.get(i).getName().replace(".ttf", "").replace('-', ' ');
         ArrayAdapter<String> ornekli = new ArrayAdapter<String>(activity, android.R.layout.simple_list_item_1, adlar) {
             @Override
@@ -171,7 +193,7 @@ public final class UmitGorunum {
         File hedef = TermuxConstants.TERMUX_FONT_FILE;
         yedekle(hedef);
         if (kaynak == null) {
-            if (hedef.exists() && !hedef.delete()) throw new IOException("Silinemedi");
+            if (hedef.exists() && !hedef.delete()) throw new IOException(UmitDil.c("Silinemedi"));
         } else if (!kaynak.getCanonicalFile().equals(hedef.getCanonicalFile())) {
             kopyala(kaynak, hedef);
         }
@@ -228,7 +250,7 @@ public final class UmitGorunum {
     }
 
     private static void hata(Context c, Exception e) {
-        Toast.makeText(c, "Yapılamadı: " + e.getMessage(), Toast.LENGTH_LONG).show();
+        Toast.makeText(c, UmitDil.c("Yapılamadı:") + " " + e.getMessage(), Toast.LENGTH_LONG).show();
     }
 
     /** İlk değişiklikten önceki dosya .yedek adıyla saklanır. */
@@ -249,7 +271,7 @@ public final class UmitGorunum {
 
     private static void yaz(File f, String metin) throws IOException {
         File k = f.getParentFile();
-        if (!k.isDirectory() && !k.mkdirs()) throw new IOException("Klasör oluşturulamadı");
+        if (!k.isDirectory() && !k.mkdirs()) throw new IOException(UmitDil.c("Klasör oluşturulamadı"));
         try (OutputStream o = new FileOutputStream(f)) {
             o.write(metin.getBytes(StandardCharsets.UTF_8));
         }
@@ -258,7 +280,7 @@ public final class UmitGorunum {
     private static void kopyala(File kaynak, File hedef) throws IOException {
         byte[] veri = oku(kaynak);
         File k = hedef.getParentFile();
-        if (!k.isDirectory() && !k.mkdirs()) throw new IOException("Klasör oluşturulamadı");
+        if (!k.isDirectory() && !k.mkdirs()) throw new IOException(UmitDil.c("Klasör oluşturulamadı"));
         try (OutputStream o = new FileOutputStream(hedef)) {
             o.write(veri);
         }

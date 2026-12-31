@@ -211,6 +211,68 @@ public final class UmitTema {
         return new LayerDrawable(new Drawable[]{new ColorDrawable(zeminRengi), logo});
     }
 
+    /** Ana ekranda terminalin çevresinde görünen zemin. */
+    public static void cerceve(View kok) {
+        if (!secili()) {
+            kok.setBackgroundResource(com.termux.R.drawable.umit_zemin_cam);
+            return;
+        }
+        kok.setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
+            new int[]{karistir(zemin(), vurgu(), 0.12f), zemin(), karistir(zemin(), vurgu(), 0.06f)}));
+    }
+
+    /** Ayarlar ekranını ve alt sayfalarını seçili temaya boyar. */
+    public static void ayarlar(androidx.appcompat.app.AppCompatActivity a) {
+        ekran(a);
+        androidx.appcompat.widget.Toolbar cubuk = a.findViewById(com.termux.shared.R.id.toolbar);
+        if (cubuk != null) {
+            int renk = karistir(zemin(), vurgu(), 0.10f);
+            cubuk.setBackgroundColor(renk);
+            if (cubuk.getParent() instanceof View) ((View) cubuk.getParent()).setBackgroundColor(renk);
+            cubuk.setTitleTextColor(vurgu());
+            Drawable geri = cubuk.getNavigationIcon();
+            if (geri != null) {
+                geri = geri.mutate();
+                geri.setTint(vurgu());
+                cubuk.setNavigationIcon(geri);
+            }
+        }
+        a.getSupportFragmentManager().registerFragmentLifecycleCallbacks(
+            new androidx.fragment.app.FragmentManager.FragmentLifecycleCallbacks() {
+                @Override
+                public void onFragmentViewCreated(androidx.fragment.app.FragmentManager m,
+                        androidx.fragment.app.Fragment f, View v, android.os.Bundle b) {
+                    if (!(f instanceof androidx.preference.PreferenceFragmentCompat)) return;
+                    v.setBackgroundColor(zemin());
+                    ((androidx.preference.PreferenceFragmentCompat) f).getListView().addOnChildAttachStateChangeListener(
+                        new androidx.recyclerview.widget.RecyclerView.OnChildAttachStateChangeListener() {
+                            @Override public void onChildViewAttachedToWindow(View satir) {
+                                ayarSatiri(satir, satir.isClickable());
+                            }
+                            @Override public void onChildViewDetachedFromWindow(View satir) { }
+                        });
+                }
+            }, true);
+    }
+
+    /** baslikDegil: tıklanamayan satır bölüm başlığıdır, vurgu rengi alır. */
+    private static void ayarSatiri(View v, boolean baslikDegil) {
+        if (v instanceof CompoundButton) {
+            ((CompoundButton) v).setButtonTintList(ColorStateList.valueOf(vurgu()));
+            if (v instanceof androidx.appcompat.widget.SwitchCompat) {
+                androidx.appcompat.widget.SwitchCompat s = (androidx.appcompat.widget.SwitchCompat) v;
+                int[][] durum = {{android.R.attr.state_checked}, {}};
+                s.setThumbTintList(new ColorStateList(durum, new int[]{vurgu(), soluk()}));
+                s.setTrackTintList(new ColorStateList(durum, new int[]{saydam(vurgu(), 0x80), saydam(soluk(), 0x80)}));
+            }
+        } else if (v instanceof TextView) {
+            ((TextView) v).setTextColor(v.getId() == android.R.id.summary ? soluk() : baslikDegil ? yazi() : vurgu());
+        } else if (v instanceof ViewGroup) {
+            ViewGroup g = (ViewGroup) v;
+            for (int i = 0; i < g.getChildCount(); i++) ayarSatiri(g.getChildAt(i), baslikDegil);
+        }
+    }
+
     /** Durum ve gezinme çubuğu. */
     public static void cubuklar(Window w) {
         int z = zemin();
@@ -232,10 +294,12 @@ public final class UmitTema {
         if (v instanceof CompoundButton) {
             ((CompoundButton) v).setTextColor(yazi());
             ((CompoundButton) v).setButtonTintList(ColorStateList.valueOf(vurgu()));
+            cevir((TextView) v);
         } else if (v instanceof EditText) {
             EditText e = (EditText) v;
             e.setTextColor(yazi());
             e.setHintTextColor(soluk());
+            if (e.getHint() != null) e.setHint(UmitDil.c(e.getHint().toString()));
             e.setBackgroundTintList(ColorStateList.valueOf(vurgu()));
         } else if (v instanceof Button) {
             ((Button) v).setTextColor(vurgu());

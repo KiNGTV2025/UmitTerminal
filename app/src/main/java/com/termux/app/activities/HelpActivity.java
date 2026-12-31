@@ -18,6 +18,11 @@ import com.termux.shared.termux.TermuxConstants;
 /** Basic embedded browser for viewing help pages. */
 public final class HelpActivity extends AppCompatActivity {
 
+    @Override
+    protected void attachBaseContext(android.content.Context c) {
+        super.attachBaseContext(com.termux.app.umit.UmitDil.sar(c));
+    }
+
     WebView mWebView;
 
     @Override

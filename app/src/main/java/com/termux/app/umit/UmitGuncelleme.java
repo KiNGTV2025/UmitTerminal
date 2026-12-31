@@ -47,6 +47,11 @@ import java.util.Locale;
 /** GitHub Releases'teki yeni sürümü bulur, indirir ve Android kurucusuna verir. */
 public class UmitGuncelleme extends AppCompatActivity {
 
+    @Override
+    protected void attachBaseContext(android.content.Context c) {
+        super.attachBaseContext(com.termux.app.umit.UmitDil.sar(c));
+    }
+
     private static final String DURUM = "com.umterm.GUNCELLEME_DURUMU";
     private static long sonDenetim;
     private static final Handler ZAMANLAYICI = new Handler(Looper.getMainLooper());
@@ -61,7 +66,7 @@ public class UmitGuncelleme extends AppCompatActivity {
     /** elle: kullanıcı istediyse bekleme süresi atlanır ve sonuç her durumda bildirilir. */
     static void denetle(Activity a, boolean elle) {
         if (BuildConfig.UMIT_DEPO.isEmpty()) {
-            if (elle) bildir(a, "Bu APK GitHub'da derlenmediği için güncelleme denetlenemiyor.");
+            if (elle) bildir(a, UmitDil.c("Bu APK GitHub'da derlenmediği için güncelleme denetlenemiyor."));
             return;
         }
         // Uygulama açık kaldığı sürece 5 dakikada bir yeniden bakılır
@@ -78,7 +83,7 @@ public class UmitGuncelleme extends AppCompatActivity {
                 String etiket = s.getString("tag_name"); // v1.0.0-42
                 int yeni = Integer.parseInt(etiket.substring(etiket.lastIndexOf('-') + 1));
                 if (yeni <= BuildConfig.VERSION_CODE) {
-                    if (elle) bildir(a, "Güncel sürüm kurulu (#" + BuildConfig.VERSION_CODE + ")");
+                    if (elle) bildir(a, UmitDil.c("Güncel sürüm kurulu") + " (#" + BuildConfig.VERSION_CODE + ")");
                     return;
                 }
                 if (!elle && yeni == ertelenen) return;
@@ -94,7 +99,7 @@ public class UmitGuncelleme extends AppCompatActivity {
                         if (acik != null && acik.isShowing()) return;
                         acik = UmitTema.goster(new AlertDialog.Builder(a)
                             .setTitle(UmitDil.c("Yeni sürüm var") + " (#" + yeni + ")")
-                            .setMessage("Boyut: " + mb(boyut) + " MB\n\nŞimdi güncellensin mi? Kurulum sırasında açık oturumlar kapanır.")
+                            .setMessage(UmitDil.c("Boyut:") + " " + mb(boyut) + " MB\n\n" + UmitDil.c("Şimdi güncellensin mi? Kurulum sırasında açık oturumlar kapanır."))
                             .setPositiveButton(UmitDil.c("Güncelle"), (x, w) ->
                                 a.startActivity(new Intent(a, UmitGuncelleme.class)
                                     .putExtra("adres", adres).putExtra("boyut", boyut).putExtra("surum", yeni)))
@@ -104,24 +109,24 @@ public class UmitGuncelleme extends AppCompatActivity {
                     });
                     return;
                 }
-                if (elle) bildir(a, "Yeni sürümde bu cihaza uygun APK yok.");
+                if (elle) bildir(a, UmitDil.c("Yeni sürümde bu cihaza uygun APK yok."));
             } catch (Exception e) {
                 // Kendiliğinden denetimde sessiz kalınır, sonraki açılışta yeniden denenir
                 sonDenetim = 0;
-                if (elle) bildir(a, "Denetlenemedi: " + e.getMessage());
+                if (elle) bildir(a, UmitDil.c("Denetlenemedi:") + " " + e.getMessage());
             }
         }).start();
     }
 
     private static void bildir(Activity a, String mesaj) {
-        a.runOnUiThread(() -> Toast.makeText(a, mesaj, Toast.LENGTH_LONG).show());
+        a.runOnUiThread(() -> Toast.makeText(a, UmitDil.c(mesaj), Toast.LENGTH_LONG).show());
     }
 
     private static HttpURLConnection baglan(String adres) throws Exception {
         HttpURLConnection c = (HttpURLConnection) new URL(adres).openConnection();
         c.setConnectTimeout(15000);
         c.setReadTimeout(30000);
-        if (c.getResponseCode() != 200) throw new Exception("Sunucu hatası " + c.getResponseCode());
+        if (c.getResponseCode() != 200) throw new Exception(UmitDil.c("Sunucu hatası") + " " + c.getResponseCode());
         return c;
     }
 
@@ -155,13 +160,13 @@ public class UmitGuncelleme extends AppCompatActivity {
             int kod = i.getIntExtra(PackageInstaller.EXTRA_STATUS, PackageInstaller.STATUS_FAILURE);
             if (kod == PackageInstaller.STATUS_PENDING_USER_ACTION) {
                 onay = i.getParcelableExtra(Intent.EXTRA_INTENT);
-                durum.setText("Kurulum onayı bekleniyor");
+                durum.setText(UmitDil.c("Yeni sürüm için baştan başlatılıyor..") + "\n" + UmitDil.c("Açılan pencerede kurulumu onaylayın."));
                 eylemGoster("Kur", () -> onayAc());
                 if (gorunur) onayAc();
             } else if (kod == PackageInstaller.STATUS_SUCCESS) {
                 finish();
             } else {
-                hata("Kurulamadı: " + i.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE));
+                hata(UmitDil.c("Kurulamadı:") + " " + i.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE));
             }
         }
     };
@@ -275,13 +280,13 @@ public class UmitGuncelleme extends AppCompatActivity {
                 c.setRequestProperty("Accept-Encoding", "identity");
                 if (aralik != null) c.setRequestProperty("Range", aralik);
                 int kod = c.getResponseCode();
-                if (kod != 200 && kod != 206) throw new Exception("Sunucu hatası " + kod);
+                if (kod != 200 && kod != 206) throw new Exception(UmitDil.c("Sunucu hatası") + " " + kod);
                 return c;
             } catch (java.net.UnknownHostException | java.net.ConnectException
                      | java.net.SocketTimeoutException e) {
                 if (deneme >= 4 || iptal) throw e;
                 int sira = deneme + 1;
-                runOnUiThread(() -> durum.setText("Bağlantı kurulamadı, tekrar deneniyor (" + sira + "/4)…"));
+                runOnUiThread(() -> durum.setText(UmitDil.c("Bağlantı kurulamadı, tekrar deneniyor") + " (" + sira + "/4)…"));
                 Thread.sleep(2000L * deneme);
             }
         }
@@ -326,23 +331,41 @@ public class UmitGuncelleme extends AppCompatActivity {
         if (!izinVar()) {
             izinBekliyor = true;
             tarayici.setVisibility(View.VISIBLE);
-            durum.setText("Önce \"bilinmeyen uygulama yükleme\" iznini verin. Uygulama kapanırsa yeniden açın.");
+            durum.setText(UmitDil.c("Önce \"bilinmeyen uygulama yükleme\" iznini verin. Uygulama kapanırsa yeniden açın."));
             eylemGoster("İzin ver", this::izinIste);
             return;
         }
         izinBekliyor = false;
+        // Android 10+ kapanan uygulamanın kendini açmasına yalnızca bu izinle olanak verir
+        if (!ustteGosterSoruldu && !UmitYenidenAc.acabilir(this)) {
+            ustteGosterSoruldu = true;
+            UmitTema.goster(new AlertDialog.Builder(this)
+                .setMessage("Güncellemeden sonra uygulamanın kendiliğinden açılması için \"Diğer uygulamaların üzerinde göster\" iznini verin.")
+                .setPositiveButton("İzin ver", (d, w) -> {
+                    izinBekliyor = true; // dönünce indirme başlar
+                    try {
+                        startActivity(new Intent(android.provider.Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                            Uri.parse("package:" + getPackageName())));
+                    } catch (Exception e) {
+                        basla();
+                    }
+                })
+                .setNegativeButton("Sonra", (d, w) -> basla())
+                .setOnCancelListener(d -> basla()));
+            return;
+        }
         calisiyor = true;
         iptal = false;
         onay = null;
         oturumBirak();
         eylem.setVisibility(View.GONE);
         tarayici.setVisibility(View.GONE);
-        durum.setText("Bağlanıyor…");
+        durum.setText(UmitDil.c("Bağlanıyor…"));
         ilerle(0, boyut, 0);
         new Thread(this::indirVeKur).start();
     }
 
-    private boolean izinBekliyor;
+    private boolean izinBekliyor, ustteGosterSoruldu;
 
     private boolean izinVar() {
         return Build.VERSION.SDK_INT < 26 || getPackageManager().canRequestPackageInstalls();
@@ -353,7 +376,7 @@ public class UmitGuncelleme extends AppCompatActivity {
             startActivity(new Intent(android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
                 Uri.parse("package:" + getPackageName())));
         } catch (Exception e) {
-            hata("İzin ekranı açılamadı: " + e.getMessage());
+            hata(UmitDil.c("İzin ekranı açılamadı:") + " " + e.getMessage());
         }
     }
 
@@ -389,8 +412,10 @@ public class UmitGuncelleme extends AppCompatActivity {
                 long su = inen;
                 runOnUiThread(() -> {
                     ilerle(su, su, 0);
-                    kalan.setText("Bitti");
-                    durum.setText("Kuruluyor…");
+                    kalan.setText(UmitDil.c("Bitti"));
+                    durum.setText(UmitDil.c("Yeni sürüm için baştan başlatılıyor.."));
+                    // Kurulum bitince UmitYenidenAc uygulamayı açar
+                    UmitYenidenAc.isaretle(this);
                 });
                 if (iptal) return;
                 Intent i = new Intent(DURUM).setPackage(getPackageName());
@@ -402,8 +427,8 @@ public class UmitGuncelleme extends AppCompatActivity {
             }
         } catch (Throwable e) { // bellek hatası gibi durumlarda da çökmesin
             String neden = e instanceof java.net.UnknownHostException
-                ? "GitHub adresine ulaşılamadı. İnterneti, VPN'i ve veri tasarrufunu kontrol edin."
-                : "Güncelleme başarısız: " + e.getMessage();
+                ? UmitDil.c("GitHub adresine ulaşılamadı. İnterneti, VPN'i ve veri tasarrufunu kontrol edin.")
+                : UmitDil.c("Güncelleme başarısız:") + " " + e.getMessage();
             if (!iptal) runOnUiThread(() -> hata(neden));
         }
     }
@@ -460,7 +485,7 @@ public class UmitGuncelleme extends AppCompatActivity {
             }
         }
         if (sorun.get() != null) throw sorun.get();
-        if (!iptal && toplam > 0 && inen.get() != toplam) throw new Exception("İndirme yarım kaldı");
+        if (!iptal && toplam > 0 && inen.get() != toplam) throw new Exception(UmitDil.c("İndirme yarım kaldı"));
         return inen.get();
     }
 
@@ -472,7 +497,7 @@ public class UmitGuncelleme extends AppCompatActivity {
         while (!iptal && sorun.get() == null) {
             try {
                 HttpURLConnection bag = inatlaBaglan(son < 0 ? null : "bytes=" + konum + "-" + son);
-                if (son >= 0 && bag.getResponseCode() != 206) throw new Exception("Sunucu parçalı indirmeyi reddetti");
+                if (son >= 0 && bag.getResponseCode() != 206) throw new Exception(UmitDil.c("Sunucu parçalı indirmeyi reddetti"));
                 try (InputStream in = bag.getInputStream();
                      RandomAccessFile out = new RandomAccessFile(hedef, "rw")) {
                     out.seek(konum);
@@ -488,7 +513,7 @@ public class UmitGuncelleme extends AppCompatActivity {
                     bag.disconnect();
                 }
                 if (son < 0 || konum > son) return;
-                throw new IOException("Bağlantı erken kapandı");
+                throw new IOException(UmitDil.c("Bağlantı erken kapandı"));
             } catch (IOException e) {
                 if (++hata >= 5) throw e;
                 if (son < 0) { // aralık desteği yok: baştan
@@ -506,10 +531,10 @@ public class UmitGuncelleme extends AppCompatActivity {
         logo.oran(oran);
         cubuk.oran(oran);
         indirilen.setText(mb(inen) + " / " + mb(toplam) + " MB");
-        hiz.setText(bayt > 0 ? mb((long) bayt) + " MB/sn" : "…");
+        hiz.setText(bayt > 0 ? mb((long) bayt) + " MB/" + UmitDil.c("sn") : "…");
         if (bayt > 0 && toplam > inen) {
             long sn = (long) Math.ceil((toplam - inen) / bayt);
-            kalan.setText(sn < 60 ? sn + " sn" : sn / 60 + " dk " + sn % 60 + " sn");
+            kalan.setText(sn < 60 ? sn + " " + UmitDil.c("sn") : sn / 60 + " " + UmitDil.c("dk") + " " + sn % 60 + " " + UmitDil.c("sn"));
         } else {
             kalan.setText("…");
         }
@@ -524,13 +549,13 @@ public class UmitGuncelleme extends AppCompatActivity {
         try {
             startActivity(onay);
         } catch (Exception e) {
-            hata("Kurulum ekranı açılamadı: " + e.getMessage());
+            hata(UmitDil.c("Kurulum ekranı açılamadı:") + " " + e.getMessage());
         }
     }
 
     private void hata(String mesaj) {
         calisiyor = false;
-        durum.setText(mesaj + "\nOlmazsa tarayıcıdan indirip elle kurun.");
+        durum.setText(mesaj + "\n" + UmitDil.c("Olmazsa tarayıcıdan indirip elle kurun."));
         eylemGoster("Tekrar dene", this::basla);
         tarayici.setVisibility(View.VISIBLE);
     }
@@ -540,7 +565,7 @@ public class UmitGuncelleme extends AppCompatActivity {
             startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(adres)));
             finish();
         } catch (Exception e) {
-            Toast.makeText(this, "Tarayıcı açılamadı", Toast.LENGTH_LONG).show();
+            Toast.makeText(this, UmitDil.c("Tarayıcı açılamadı"), Toast.LENGTH_LONG).show();
         }
     }
 

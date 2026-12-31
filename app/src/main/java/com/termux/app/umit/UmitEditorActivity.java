@@ -25,6 +25,11 @@ import java.nio.charset.StandardCharsets;
 /** Küçük metin ve kod dosyaları için düzenleyici. */
 public class UmitEditorActivity extends AppCompatActivity {
 
+    @Override
+    protected void attachBaseContext(android.content.Context c) {
+        super.attachBaseContext(com.termux.app.umit.UmitDil.sar(c));
+    }
+
     private static final int EN_BUYUK = 512 * 1024;
 
     private File dosya;
@@ -43,16 +48,16 @@ public class UmitEditorActivity extends AppCompatActivity {
         setTitle(dosya.getName());
         String icerik;
         try {
-            if (dosya.length() > EN_BUYUK) throw new IOException("Dosya 512 KB'tan büyük; nano kullanın");
+            if (dosya.length() > EN_BUYUK) throw new IOException(UmitDil.c("Dosya 512 KB'tan büyük; nano kullanın"));
             byte[] veri = UmitGorunum.oku(dosya);
             // UTF-8 olmayan dosyayı kaydetmek onu bozar, o yüzden açılmaz
             icerik = StandardCharsets.UTF_8.newDecoder()
                 .onMalformedInput(CodingErrorAction.REPORT)
                 .onUnmappableCharacter(CodingErrorAction.REPORT)
                 .decode(ByteBuffer.wrap(veri)).toString();
-            if (icerik.indexOf(0) >= 0) throw new IOException("Bu bir metin dosyası değil");
+            if (icerik.indexOf(0) >= 0) throw new IOException(UmitDil.c("Bu bir metin dosyası değil"));
         } catch (IOException e) {
-            Toast.makeText(this, "Açılamadı: " + e.getMessage(), Toast.LENGTH_LONG).show();
+            Toast.makeText(this, UmitDil.c("Açılamadı:") + " " + e.getMessage(), Toast.LENGTH_LONG).show();
             finish();
             return;
         }
@@ -99,10 +104,10 @@ public class UmitEditorActivity extends AppCompatActivity {
         try (OutputStream o = new FileOutputStream(dosya)) {
             o.write(metin.getText().toString().getBytes(StandardCharsets.UTF_8));
             degisti = false;
-            Toast.makeText(this, "Kaydedildi", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, UmitDil.c("Kaydedildi"), Toast.LENGTH_SHORT).show();
             return true;
         } catch (IOException e) {
-            Toast.makeText(this, "Kaydedilemedi: " + e.getMessage(), Toast.LENGTH_LONG).show();
+            Toast.makeText(this, UmitDil.c("Kaydedilemedi:") + " " + e.getMessage(), Toast.LENGTH_LONG).show();
             return false;
         }
     }

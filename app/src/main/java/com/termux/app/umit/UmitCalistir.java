@@ -25,7 +25,7 @@ final class UmitCalistir {
         String a = f.getName().toLowerCase(java.util.Locale.ROOT);
         String yorumlayici = a.endsWith(".py") ? "k=\"$PREFIX/libexec/umit/calistir.py\"; [ -f \"$k\" ] || k=; python ${k:+\"$k\"}" : a.endsWith(".js") ? "node" : "bash";
         oturum(c, f.getParentFile(), new String[]{"-l", "-c",
-            "trap : INT; " + yorumlayici + " \"$1\"; kod=$?; trap - INT; echo; echo \"[çıkış kodu: $kod]\"; exec bash -l",
+            "trap : INT; " + yorumlayici + " \"$1\"; kod=$?; trap - INT; echo; echo \"[" + UmitDil.c("çıkış kodu") + ": $kod]\"; exec bash -l",
             "umit", f.getAbsolutePath()});
     }
 
