@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="umit_zemin">#000000</color>
+    <color name="umit_altin">#45E06A</color>
+    <color name="umit_krem">#A9CDB2</color>
+    <color name="umit_altin_acik">#B4FFC4</color>
+    <color name="umit_altin_koyu">#12391F</color>
+</resources>
