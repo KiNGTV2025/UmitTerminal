@@ -40,7 +40,7 @@ public class UmitPyActivity extends AppCompatActivity {
 
     /** $1 dosya yoludur; yol komut metnine gömülmez. */
     private static final String CALISTIR =
-        "trap : INT; python \"$1\"; kod=$?; trap - INT; " +
+        "trap : INT; k=\"$PREFIX/libexec/umit/calistir.py\"; [ -f \"$k\" ] || k=; python ${k:+\"$k\"} \"$1\"; kod=$?; trap - INT; " +
         "echo; echo \"[ÜmitTerminal] çıkış kodu: $kod\"; exec bash -l";
 
     @Override

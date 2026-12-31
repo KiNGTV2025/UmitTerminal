@@ -24,6 +24,9 @@ public final class UmitMotd {
             return;
         }
         kopyala(context, "umit_motd", new File(etc, "motd"));
+        File arac = new File(TermuxConstants.TERMUX_PREFIX_DIR_PATH, "libexec/umit");
+        if (arac.isDirectory() || arac.mkdirs())
+            kopyala(context, "umit_calistir.py", new File(arac, "calistir.py"));
         File profil = new File(etc, "profile.d");
         if (profil.isDirectory() || profil.mkdirs())
             kopyala(context, "umit_kur.sh", new File(profil, "99-umit-kur.sh"));

@@ -64,6 +64,7 @@ public class UmitGuncelleme extends AppCompatActivity {
                             .setPositiveButton("Güncelle", (x, w) ->
                                 a.startActivity(new Intent(a, UmitGuncelleme.class).putExtra("adres", adres)))
                             .setNegativeButton("Sonra", null)
+                            .setCancelable(false) // geri tuşu veya dışarı dokunma kapatmasın
                             .show();
                     });
                     return;
