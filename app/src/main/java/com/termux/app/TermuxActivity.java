@@ -247,6 +247,7 @@ public final class TermuxActivity extends AppCompatActivity implements ServiceCo
 
         setSettingsButtonView();
         com.termux.app.umit.UmitMotd.yaz(this);
+        com.termux.app.umit.UmitGuncelleme.denetle(this);
         findViewById(R.id.umit_menu).setOnClickListener(v -> getDrawer().openDrawer(android.view.Gravity.LEFT));
         findViewById(R.id.umit_komutlar).setOnClickListener(v -> com.termux.app.umit.UmitKomutlar.goster(this));
         findViewById(R.id.umit_py_ust).setOnClickListener(v ->

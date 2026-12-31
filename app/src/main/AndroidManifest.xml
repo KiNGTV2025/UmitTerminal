@@ -203,6 +203,12 @@
             </intent-filter>
         </activity-alias>
 
+        <activity
+            android:name=".app.umit.UmitGuncelleme"
+            android:exported="false"
+            android:launchMode="singleTop"
+            android:theme="@style/Theme.AppCompat.DayNight.Dialog" />
+
         <provider
             android:name=".filepicker.TermuxDocumentsProvider"
             android:authorities="${TERMUX_PACKAGE_NAME}.documents"

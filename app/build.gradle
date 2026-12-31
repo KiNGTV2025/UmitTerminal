@@ -44,7 +44,8 @@ android {
         minSdkVersion project.properties.minSdkVersion.toInteger()
         targetSdkVersion project.properties.targetSdkVersion.toInteger()
         applicationId "com.umterm" // com.termux ile aynı uzunlukta kalmalı (tools/umit_yama.py)
-        versionCode 1
+        versionCode((System.getenv("GITHUB_RUN_NUMBER") ?: "1").toInteger())
+        buildConfigField "String", "UMIT_DEPO", "\"${System.getenv("GITHUB_REPOSITORY") ?: ""}\""
         versionName "1.0.0"
 
         if (appVersionName) versionName = appVersionName
