@@ -15,6 +15,9 @@ public final class UmitKomutlar {
 
     private static final String[] KATEGORILER = {"Kurulum", "Paketler", "Dosyalar", "Python", "Git ve ağ", "Sistem"};
 
+    private static final String[] MERKEZ = {"★ Favoriler", "Dosyalar ve editör", "Görünüm",
+        "Kurulum", "Paketler", "Dosya komutları", "Python", "Git ve ağ", "Sistem"};
+
     private static final String[][][] KOMUTLAR = {
         {
             {"umit_kur", "Hepsini kurar (büyük, uzun sürer)"},
@@ -73,8 +76,13 @@ public final class UmitKomutlar {
 
     public static void goster(TermuxActivity activity) {
         new AlertDialog.Builder(activity)
-            .setTitle("Komutlar")
-            .setItems(KATEGORILER, (d, i) -> kategori(activity, i))
+            .setTitle("Merkez")
+            .setItems(MERKEZ, (d, i) -> {
+                if (i == 0) UmitFavoriler.goster(activity);
+                else if (i == 1) activity.startActivity(new android.content.Intent(activity, UmitDosyaActivity.class));
+                else if (i == 2) UmitGorunum.goster(activity);
+                else kategori(activity, i - 3);
+            })
             .setNegativeButton("Kapat", null)
             .show();
     }
@@ -89,13 +97,19 @@ public final class UmitKomutlar {
             s.setSpan(new RelativeSizeSpan(0.8f), bas, s.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
             satirlar[i] = s;
         }
-        new AlertDialog.Builder(activity)
+        AlertDialog pencere = new AlertDialog.Builder(activity)
             .setTitle(KATEGORILER[k])
             .setItems(satirlar, (d, i) -> {
                 TerminalSession oturum = activity.getCurrentSession();
                 if (oturum != null) oturum.write(liste[i][0]);
             })
             .setNegativeButton("Geri", (d, w) -> goster(activity))
-            .show();
+            .create();
+        pencere.show();
+        // Basılı tutunca favorilere ekler
+        pencere.getListView().setOnItemLongClickListener((p, v, i, id) -> {
+            UmitFavoriler.ekle(activity, liste[i][1], liste[i][0]);
+            return true;
+        });
     }
 }

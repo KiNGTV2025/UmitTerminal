@@ -55,6 +55,11 @@ jobs:
           UMIT_STORE_PASSWORD: ${{ secrets.UMIT_STORE_PASSWORD }}
         run: bash gradlew --no-daemon :app:assembleDebug
 
+      - uses: actions/upload-artifact@v4
+        with:
+          name: UmitTerminal-apk
+          path: app/build/outputs/apk/debug/*.apk
+
       - name: Eklentileri uyarla (API, Boot, Widget)
         env:
           UMIT_KEYSTORE: ${{ runner.temp }}/umit.jks
@@ -70,11 +75,6 @@ jobs:
               | grep -qi "037cbddc56ca5e12524ac22ad0e9c13a03f9551e8866832a6d96dbb0352c1113" \
               || { echo "$apk yanlış anahtarla imzalanmış"; exit 1; }
           done
-
-      - uses: actions/upload-artifact@v4
-        with:
-          name: UmitTerminal-apk
-          path: app/build/outputs/apk/debug/*.apk
 
       - name: Sürüm olarak yayınla
         env:

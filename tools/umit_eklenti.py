@@ -11,6 +11,8 @@ import pathlib
 import re
 import sys
 
+from umit_yama import yamala
+
 # com.termux ile başlayan sınıf adı: son parça BüyükKüçük harfli
 SINIF_DEGILSE = r"(?!(?:\.[a-z0-9_]+)*\.[A-Z][A-Za-z0-9]*[a-z])(?![A-Za-z0-9_])"
 
@@ -25,9 +27,13 @@ def main(argv):
     if len(argv) != 3 or argv[2] not in ("api", "boot", "widget"):
         raise SystemExit(__doc__)
     kok, ad = pathlib.Path(argv[1]), argv[2]
-    if any(kok.glob("lib/*/*.so")):
-        # JNI işlev adları sınıf adına bağlıdır, sessizce bozuk APK üretme
-        raise SystemExit("eklentide yerel kitaplık var; bu araç uyarlayamaz")
+    for so in kok.glob("lib/*/*.so"):
+        veri = so.read_bytes()
+        # JNI adları sınıf adına bağlıdır. Ortak (com.termux.shared) kitaplıklar etkilenmez;
+        # eklentinin kendi sınıflarına bağlı olan varsa sessizce bozuk APK üretme.
+        if f"Java_com_termux_{ad}_".encode() in veri or f"com/termux/{ad}/".encode() in veri:
+            raise SystemExit(f"{so}: yeniden adlandırılan sınıflara bağlı, uyarlanamaz")
+        so.write_bytes(yamala(veri))
     degisen = 0
     for dosya in [kok / "AndroidManifest.xml", *kok.glob("res/**/*.xml"), *kok.glob("smali*/**/*.smali")]:
         eski = dosya.read_text(encoding="utf-8")

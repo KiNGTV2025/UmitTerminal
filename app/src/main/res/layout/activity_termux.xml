@@ -68,7 +68,7 @@
             android:background="@drawable/umit_dugme"
             android:paddingLeft="10dp"
             android:paddingRight="10dp"
-            android:text="Komutlar"
+            android:text="Merkez"
             android:textAllCaps="false"
             android:textColor="#F6DC8C"
             android:textSize="13sp" />

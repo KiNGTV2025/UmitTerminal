@@ -11,7 +11,7 @@ Termux'ta (zip'i indirdikten sonra):
 # İndirilenler'de: zip, umitlauncher*.jks, anahtar bilgisi .txt
 termux-setup-storage
 pkg install -y unzip
-cd ~ && unzip -o ~/storage/downloads/UmitTerminal_premium_v11.zip
+cd ~ && unzip -o ~/storage/downloads/UmitTerminal_premium_v13.zip
 bash ~/UmitTerminal/gonder.sh
 ```
 

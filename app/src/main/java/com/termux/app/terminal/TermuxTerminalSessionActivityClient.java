@@ -526,6 +526,11 @@ public class TermuxTerminalSessionActivityClient extends TermuxTerminalSessionCl
                 session.getEmulator().mColors.reset();
             }
             updateBackgroundColor();
+            // Seçilen temada arka plan varsa Ümit deseninin yerine geçer
+            if (props.containsKey("background"))
+                mActivity.getTerminalView().setBackgroundColor(TerminalColors.COLOR_SCHEME.mDefaultColors[TextStyle.COLOR_INDEX_BACKGROUND]);
+            else
+                mActivity.getTerminalView().setBackgroundResource(com.termux.R.drawable.umit_arkaplan);
 
             final Typeface newTypeface = (fontFile.exists() && fontFile.length() > 0) ? Typeface.createFromFile(fontFile) : Typeface.MONOSPACE;
             mActivity.getTerminalView().setTypeface(newTypeface);

@@ -322,6 +322,11 @@ public final class TermuxActivity extends AppCompatActivity implements ServiceCo
         if (mTermuxTerminalSessionActivityClient != null)
             mTermuxTerminalSessionActivityClient.onResume();
 
+        if (com.termux.app.umit.UmitGorunum.bekleyen && mTermuxTerminalSessionActivityClient != null) {
+            com.termux.app.umit.UmitGorunum.bekleyen = false;
+            mTermuxTerminalSessionActivityClient.checkForFontAndColors();
+        }
+
         if (mTermuxTerminalViewClient != null)
             mTermuxTerminalViewClient.onResume();
 
