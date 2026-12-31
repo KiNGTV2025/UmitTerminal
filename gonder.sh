@@ -18,8 +18,8 @@ git diff --cached --quiet || git -c user.name="$KULLANICI" \
 git branch -M main
 
 git remote get-url origin >/dev/null 2>&1 || {
-  echo "Herkese açık 'KiNGTV2025' deposu oluşturuluyor..."
-  gh repo create KiNGTV2025 --public --source=. --remote=origin
+  echo "Herkese açık 'UmitTerminal' deposu oluşturuluyor..."
+  gh repo create UmitTerminal --public --source=. --remote=origin
 }
 
 # İmza anahtarı depoya girmez, GitHub Secrets'a yüklenir
@@ -27,9 +27,9 @@ INDIRILEN="$HOME/storage/downloads"
 JKS="$(ls -t "$INDIRILEN"/umitlauncher*.jks 2>/dev/null | head -1 || true)"
 BILGI="$(ls -t "$INDIRILEN"/umitlauncher_anahtar_bilgisi*.txt 2>/dev/null | head -1 || true)"
 if [ -n "$JKS" ] && [ -n "$BILGI" ]; then
-  base64 "$JKS" | gh secret set UMIT_KEYSTORE_B64 -R "$KULLANICI/KiNGTV2025"
-  sed -n 's/^Sifre[^:]*: *//p' "$BILGI" | tr -d '\r\n' | gh secret set UMIT_STORE_PASSWORD -R "$KULLANICI/KiNGTV2025"
-elif ! gh secret list -R "$KULLANICI/KiNGTV2025" | grep -q UMIT_KEYSTORE_B64; then
+  base64 "$JKS" | gh secret set UMIT_KEYSTORE_B64 -R "$KULLANICI/UmitTerminal"
+  sed -n 's/^Sifre[^:]*: *//p' "$BILGI" | tr -d '\r\n' | gh secret set UMIT_STORE_PASSWORD -R "$KULLANICI/UmitTerminal"
+elif ! gh secret list -R "$KULLANICI/UmitTerminal" | grep -q UMIT_KEYSTORE_B64; then
   echo "Anahtar bulunamadı: .jks ve bilgi .txt dosyasını İndirilenler klasörüne koyun."
   exit 1
 fi
@@ -37,5 +37,5 @@ fi
 git push -u origin main
 
 echo
-echo "Derleme başladı: https://github.com/$KULLANICI/KiNGTV2025/actions"
-echo "Bitince APK:     https://github.com/$KULLANICI/KiNGTV2025/releases"
+echo "Derleme başladı: https://github.com/$KULLANICI/UmitTerminal/actions"
+echo "Bitince APK:     https://github.com/$KULLANICI/UmitTerminal/releases"
