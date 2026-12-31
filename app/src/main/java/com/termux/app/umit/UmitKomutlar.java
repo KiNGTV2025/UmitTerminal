@@ -1,12 +1,20 @@
 package com.termux.app.umit;
 
+import android.content.Intent;
 import android.text.SpannableString;
 import android.text.Spanned;
 import android.text.style.ForegroundColorSpan;
 import android.text.style.RelativeSizeSpan;
+import android.view.View;
+import android.widget.LinearLayout;
+import android.widget.ScrollView;
+import android.widget.TextView;
 
 import androidx.appcompat.app.AlertDialog;
 
+import com.google.android.material.bottomsheet.BottomSheetBehavior;
+import com.google.android.material.bottomsheet.BottomSheetDialog;
+import com.termux.R;
 import com.termux.app.TermuxActivity;
 import com.termux.terminal.TerminalSession;
 
@@ -15,8 +23,9 @@ public final class UmitKomutlar {
 
     private static final String[] KATEGORILER = {"Kurulum", "Paketler", "Dosyalar", "Python", "Git ve ağ", "Sistem"};
 
-    private static final String[] MERKEZ = {"★ Favoriler", "Dosyalar ve editör", "Görünüm",
-        "Kurulum", "Paketler", "Dosya komutları", "Python", "Git ve ağ", "Sistem"};
+    private static final String[] MERKEZ = {"Favoriler", "Dosyalar", "Görünüm",
+        "Kurulum", "Paketler", "Komutlar", "Python", "Git ve ağ", "Sistem"};
+    private static final String[] SIMGELER = {"⭐", "📁", "🎨", "📦", "🧩", "⌨️", "🐍", "🌐", "⚙️"};
 
     private static final String[][][] KOMUTLAR = {
         {
@@ -75,16 +84,41 @@ public final class UmitKomutlar {
     };
 
     public static void goster(TermuxActivity activity) {
-        new AlertDialog.Builder(activity)
-            .setTitle("Merkez")
-            .setItems(MERKEZ, (d, i) -> {
-                if (i == 0) UmitFavoriler.goster(activity);
-                else if (i == 1) activity.startActivity(new android.content.Intent(activity, UmitDosyaActivity.class));
-                else if (i == 2) UmitGorunum.goster(activity);
-                else kategori(activity, i - 3);
-            })
-            .setNegativeButton("Kapat", null)
-            .show();
+        BottomSheetDialog sayfa = new BottomSheetDialog(activity);
+        LinearLayout kok = new LinearLayout(activity);
+        kok.setOrientation(LinearLayout.VERTICAL);
+        kok.setBackgroundResource(R.drawable.umit_sayfa);
+        int b = UmitStil.dp(activity, 12);
+        kok.setPadding(b, b, b, b * 2);
+        kok.addView(UmitStil.baslik(activity, "Merkez"));
+
+        LinearLayout satir = null;
+        for (int i = 0; i < MERKEZ.length; i++) {
+            if (i % 3 == 0) {
+                satir = new LinearLayout(activity);
+                kok.addView(satir);
+            }
+            final int sira = i;
+            TextView kart = UmitStil.kart(activity, SIMGELER[i] + "\n" + MERKEZ[i]);
+            kart.setOnClickListener(v -> {
+                sayfa.dismiss();
+                if (sira == 0) UmitFavoriler.goster(activity);
+                else if (sira == 1) activity.startActivity(new Intent(activity, UmitDosyaActivity.class));
+                else if (sira == 2) UmitGorunum.goster(activity);
+                else kategori(activity, sira - 3);
+            });
+            LinearLayout.LayoutParams yer = new LinearLayout.LayoutParams(0, UmitStil.dp(activity, 92), 1);
+            yer.setMargins(b / 2, b / 2, b / 2, b / 2);
+            satir.addView(kart, yer);
+        }
+        ScrollView kaydir = new ScrollView(activity);
+        kaydir.addView(kok);
+        sayfa.setContentView(kaydir);
+        View tasiyici = (View) kaydir.getParent();
+        tasiyici.setBackgroundColor(0);
+        sayfa.getBehavior().setSkipCollapsed(true);
+        sayfa.getBehavior().setState(BottomSheetBehavior.STATE_EXPANDED);
+        sayfa.show();
     }
 
     private static void kategori(TermuxActivity activity, int k) {

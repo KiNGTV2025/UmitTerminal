@@ -142,11 +142,13 @@
 
         <activity
             android:name=".app.umit.UmitDosyaActivity"
+            android:theme="@style/Theme.Umit"
             android:exported="false"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation|density|uiMode" />
 
         <activity
             android:name=".app.umit.UmitEditorActivity"
+            android:theme="@style/Theme.Umit"
             android:exported="false"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation|density|uiMode"
             android:windowSoftInputMode="adjustResize" />

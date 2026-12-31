@@ -13,7 +13,16 @@ import java.io.OutputStream;
 public final class UmitMotd {
     public static void yaz(Context context) {
         File etc = new File(TermuxConstants.TERMUX_PREFIX_DIR_PATH, "etc");
-        if (!etc.isDirectory()) return; // ilk kurulumda bootstrap zaten getirir
+        // Bootstrap kurulmadan $PREFIX içine dosya yazılmamalı: kurucu klasörü dolu görüp
+        // kurulumu atlar ve terminal Android'in sh kabuğunda kalır.
+        if (!new File(TermuxConstants.TERMUX_BIN_PREFIX_DIR_PATH, "bash").exists()) {
+            // Önceki sürümün bıraktığı dosyaları temizle ki kurulum başlayabilsin
+            File profil = new File(etc, "profile.d");
+            new File(etc, "motd").delete();
+            new File(profil, "99-umit-kur.sh").delete();
+            profil.delete(); // yalnızca boşsa silinir
+            return;
+        }
         kopyala(context, "umit_motd", new File(etc, "motd"));
         File profil = new File(etc, "profile.d");
         if (profil.isDirectory() || profil.mkdirs())

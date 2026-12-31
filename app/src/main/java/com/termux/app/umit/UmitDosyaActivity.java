@@ -5,6 +5,9 @@ import android.os.Bundle;
 import android.system.ErrnoException;
 import android.system.Os;
 import android.system.OsConstants;
+import android.text.format.Formatter;
+import android.view.View;
+import android.view.ViewGroup;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.EditText;
@@ -16,6 +19,7 @@ import android.widget.Toast;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 
+import com.termux.R;
 import com.termux.shared.termux.TermuxConstants;
 
 import java.io.File;
@@ -47,9 +51,14 @@ public class UmitDosyaActivity extends AppCompatActivity {
         cubuk.addView(dugme("Telefon", () -> git(new File("/sdcard"))));
         cubuk.addView(dugme("Yeni", this::yeni));
         cubuk.addView(dugme("Terminal", () -> UmitCalistir.kabuk(this, klasor)));
+        kok.setPadding(UmitStil.dp(this, 8), UmitStil.dp(this, 8), UmitStil.dp(this, 8), 0);
+        kok.addView(UmitStil.baslik(this, "Dosyalar"));
         yol = new TextView(this);
+        yol.setTextColor(0xFF918C7C);
         yol.setPadding(24, 8, 24, 8);
         liste = new ListView(this);
+        liste.setDivider(null);
+        liste.setDividerHeight(UmitStil.dp(this, 6));
         liste.setOnItemClickListener((p, v, i, id) -> ac(dosyalar.get(i)));
         liste.setOnItemLongClickListener((p, v, i, id) -> {
             islemler(dosyalar.get(i));
@@ -62,11 +71,10 @@ public class UmitDosyaActivity extends AppCompatActivity {
     }
 
     private Button dugme(String ad, Runnable is) {
-        Button b = new Button(this);
-        b.setText(ad);
-        b.setAllCaps(false);
-        b.setOnClickListener(v -> is.run());
-        b.setLayoutParams(new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1));
+        Button b = UmitStil.dugme(this, ad, is);
+        LinearLayout.LayoutParams yer = new LinearLayout.LayoutParams(0, UmitStil.dp(this, 40), 1);
+        yer.setMargins(UmitStil.dp(this, 4), 0, UmitStil.dp(this, 4), 0);
+        b.setLayoutParams(yer);
         return b;
     }
 
@@ -109,9 +117,21 @@ public class UmitDosyaActivity extends AppCompatActivity {
                 : a.getName().compareToIgnoreCase(b.getName()));
             dosyalar.addAll(Arrays.asList(hepsi));
         }
-        List<String> adlar = new ArrayList<>();
-        for (File f : dosyalar) adlar.add((f.isDirectory() ? "📁 " : "📄 ") + f.getName());
-        liste.setAdapter(new ArrayAdapter<>(this, android.R.layout.simple_list_item_1, adlar));
+        liste.setAdapter(new ArrayAdapter<File>(this, android.R.layout.simple_list_item_2, android.R.id.text1, dosyalar) {
+            @Override
+            public View getView(int i, View eski, ViewGroup ust) {
+                View v = super.getView(i, eski, ust);
+                File f = dosyalar.get(i);
+                v.setBackgroundResource(R.drawable.umit_kart);
+                TextView ad = v.findViewById(android.R.id.text1);
+                ad.setText((f.isDirectory() ? "📁  " : "📄  ") + f.getName());
+                ad.setTextColor(UmitStil.KREM);
+                TextView bilgi = v.findViewById(android.R.id.text2);
+                bilgi.setText(f.isDirectory() ? "Klasör" : Formatter.formatShortFileSize(getContext(), f.length()));
+                bilgi.setTextColor(0xFF918C7C);
+                return v;
+            }
+        });
     }
 
     private void ac(File f) {

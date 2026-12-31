@@ -67,6 +67,9 @@ public class UmitEditorActivity extends AppCompatActivity {
             }));
 
         metin = new EditText(this);
+        metin.setTextColor(UmitStil.KREM);
+        metin.setBackgroundColor(0xFF000000);
+        metin.setPadding(UmitStil.dp(this, 10), UmitStil.dp(this, 10), UmitStil.dp(this, 10), UmitStil.dp(this, 10));
         metin.setTypeface(Typeface.MONOSPACE);
         metin.setTextSize(13);
         metin.setGravity(Gravity.TOP | Gravity.START);
@@ -80,17 +83,15 @@ public class UmitEditorActivity extends AppCompatActivity {
             @Override public void afterTextChanged(Editable s) {}
         });
 
+        kok.addView(UmitStil.baslik(this, dosya.getName()));
+        cubuk.setPadding(UmitStil.dp(this, 8), 0, UmitStil.dp(this, 8), UmitStil.dp(this, 8));
         kok.addView(cubuk);
         kok.addView(metin, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1));
         setContentView(kok);
     }
 
     private Button dugme(String ad, Runnable is) {
-        Button b = new Button(this);
-        b.setText(ad);
-        b.setAllCaps(false);
-        b.setOnClickListener(v -> is.run());
-        return b;
+        return UmitStil.dugme(this, ad, is);
     }
 
     private boolean kaydet() {
