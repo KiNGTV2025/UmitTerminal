@@ -176,6 +176,41 @@ public final class UmitTema {
         return g;
     }
 
+    /** Açılış yazısının kullandığı palet numaraları ve varsayılan yeşil tonları. */
+    private static final int[][] BANNER = {
+        {22, 0xFF0C3813}, {28, 0xFF12541D}, {29, 0xFF197027}, {34, 0xFF1F8C31},
+        {40, 0xFF3AD85B}, {41, 0xFF49F372}, {35, 0xFF969182}
+    };
+
+    /**
+     * Açılış yazısı sabit renk yerine palet numarası kullanır; tema değişince
+     * ekrandaki yazı da hemen yeni renge döner.
+     */
+    public static void bannerRenkleri(int[] palet) {
+        boolean tema = secili();
+        int zemin = zemin(), vurgu = vurgu(), soluk = soluk();
+        for (int[] b : BANNER) {
+            int renk = b[1];
+            if (tema) renk = b[0] == 35 ? soluk
+                : karistir(zemin, vurgu, Math.min(1f, Math.max(0.2f, Color.green(b[1]) / 243f)));
+            palet[b[0]] = renk;
+        }
+    }
+
+    /** Tema arka planı ve üstünde vurgu rengine boyanmış Ümit logosu. */
+    public static Drawable logoluZemin(Context c, int zeminRengi) {
+        Drawable logo = c.getDrawable(com.termux.R.drawable.umit_arkaplan).mutate();
+        int v = vurgu();
+        // Logonun parlaklığı korunur, rengi vurgu olur; saydamlığı değişmez
+        float r = Color.red(v) / 255f * 1.4f, g = Color.green(v) / 255f * 1.4f, b = Color.blue(v) / 255f * 1.4f;
+        logo.setColorFilter(new android.graphics.ColorMatrixColorFilter(new float[]{
+            0.299f * r, 0.587f * r, 0.114f * r, 0, 0,
+            0.299f * g, 0.587f * g, 0.114f * g, 0, 0,
+            0.299f * b, 0.587f * b, 0.114f * b, 0, 0,
+            0, 0, 0, 1, 0}));
+        return new LayerDrawable(new Drawable[]{new ColorDrawable(zeminRengi), logo});
+    }
+
     /** Durum ve gezinme çubuğu. */
     public static void cubuklar(Window w) {
         int z = zemin();

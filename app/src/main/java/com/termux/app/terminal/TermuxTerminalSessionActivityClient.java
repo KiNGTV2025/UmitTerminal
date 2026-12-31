@@ -521,14 +521,25 @@ public class TermuxTerminalSessionActivityClient extends TermuxTerminalSessionCl
             }
 
             TerminalColors.COLOR_SCHEME.updateWith(props);
+            com.termux.app.umit.UmitTema.bannerRenkleri(TerminalColors.COLOR_SCHEME.mDefaultColors);
+            // Bütün oturumlar yeni renkleri hemen alsın
+            TermuxService servis = mActivity.getTermuxService();
+            if (servis != null) {
+                for (TermuxSession oturum : servis.getTermuxSessions()) {
+                    TerminalSession t = oturum.getTerminalSession();
+                    if (t.getEmulator() != null) t.getEmulator().mColors.reset();
+                }
+            }
             TerminalSession session = mActivity.getCurrentSession();
             if (session != null && session.getEmulator() != null) {
                 session.getEmulator().mColors.reset();
             }
             updateBackgroundColor();
-            // Seçilen temada arka plan varsa Ümit deseninin yerine geçer
+            mActivity.getTerminalView().invalidate();
+            // Temada arka plan varsa logo o rengin üstünde, tema tonunda görünür
             if (props.containsKey("background"))
-                mActivity.getTerminalView().setBackgroundColor(TerminalColors.COLOR_SCHEME.mDefaultColors[TextStyle.COLOR_INDEX_BACKGROUND]);
+                mActivity.getTerminalView().setBackground(com.termux.app.umit.UmitTema.logoluZemin(
+                    mActivity, TerminalColors.COLOR_SCHEME.mDefaultColors[TextStyle.COLOR_INDEX_BACKGROUND]));
             else
                 mActivity.getTerminalView().setBackgroundResource(com.termux.R.drawable.umit_arkaplan);
 
