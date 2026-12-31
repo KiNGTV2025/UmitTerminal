@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.Umit" parent="Theme.MaterialComponents.NoActionBar">
+        <item name="colorPrimary">@color/umit_altin</item>
+        <item name="colorAccent">@color/umit_altin</item>
+        <item name="android:windowBackground">@color/umit_zemin</item>
+        <item name="android:statusBarColor">@color/umit_zemin</item>
+        <item name="alertDialogTheme">@style/Umit.Pencere</item>
+    </style>
+    <style name="Umit.Pencere" parent="Theme.MaterialComponents.Dialog.Alert">
+        <item name="colorPrimary">@color/umit_altin</item>
+        <item name="colorAccent">@color/umit_altin</item>
+        <item name="android:windowBackground">@drawable/umit_pencere</item>
+    </style>
+</resources>

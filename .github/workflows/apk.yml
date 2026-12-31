@@ -1,0 +1,85 @@
+name: APK
+
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  # Bootstrap'ı üreten resmi betiğin sabitlenmiş sürümü
+  TERMUX_PACKAGES_REF: 60211bb62700bce5a5141a45fac7de4ad7ac704b
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Yama testleri
+        run: python3 tools/test_umit_yama.py
+
+      - name: Bootstrap üret (Python + pip dahil)
+        run: |
+          sudo apt-get update -q && sudo apt-get install -yq jq zip xz-utils binutils
+          git init -q "$RUNNER_TEMP/tp"
+          git -C "$RUNNER_TEMP/tp" fetch -q --depth 1 https://github.com/termux/termux-packages "$TERMUX_PACKAGES_REF"
+          git -C "$RUNNER_TEMP/tp" checkout -q FETCH_HEAD
+          mkdir "$RUNNER_TEMP/bs" && cd "$RUNNER_TEMP/bs"
+          "$RUNNER_TEMP/tp/scripts/generate-bootstraps.sh" \
+            --architectures aarch64,arm \
+            --add python,python-pip,python-ensurepip-wheels
+          for arch in aarch64 arm; do
+            python3 "$GITHUB_WORKSPACE/tools/umit_yama.py" bootstrap \
+              "bootstrap-$arch.zip" "$GITHUB_WORKSPACE/app/src/main/cpp/bootstrap-$arch.zip"
+          done
+
+      - name: İmza anahtarını hazırla
+        env:
+          KEYSTORE_B64: ${{ secrets.UMIT_KEYSTORE_B64 }}
+          SIFRE: ${{ secrets.UMIT_STORE_PASSWORD }}
+        run: |
+          [ -n "$KEYSTORE_B64" ] && [ -n "$SIFRE" ] || { echo "UMIT_KEYSTORE_B64 / UMIT_STORE_PASSWORD secret'ları eksik"; exit 1; }
+          echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/umit.jks"
+
+      - name: APK derle
+        env:
+          UMIT_KEYSTORE: ${{ runner.temp }}/umit.jks
+          UMIT_STORE_PASSWORD: ${{ secrets.UMIT_STORE_PASSWORD }}
+        run: bash gradlew --no-daemon :app:assembleDebug
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: UmitTerminal-apk
+          path: app/build/outputs/apk/debug/*.apk
+
+      - name: Eklentileri uyarla (API, Boot, Widget)
+        env:
+          UMIT_KEYSTORE: ${{ runner.temp }}/umit.jks
+          UMIT_STORE_PASSWORD: ${{ secrets.UMIT_STORE_PASSWORD }}
+          GH_TOKEN: ${{ github.token }}
+        run: bash tools/eklentiler.sh app/build/outputs/apk/debug
+
+      - name: İmzaları denetle
+        run: |
+          BT="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)"
+          for apk in app/build/outputs/apk/debug/*.apk; do
+            "$BT/apksigner" verify --print-certs "$apk" \
+              | grep -qi "037cbddc56ca5e12524ac22ad0e9c13a03f9551e8866832a6d96dbb0352c1113" \
+              || { echo "$apk yanlış anahtarla imzalanmış"; exit 1; }
+          done
+
+      - name: Sürüm olarak yayınla
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "v1.2.0-$GITHUB_RUN_NUMBER" app/build/outputs/apk/debug/*.apk \
+            --target "$GITHUB_SHA" --title "ÜmitTerminal #$GITHUB_RUN_NUMBER" \
+            --notes "arm64-v8a: yeni telefonlar. armeabi-v7a: 32 bit TV box. Api/Boot/Widget: eklentiler (her cihazda aynı)."
