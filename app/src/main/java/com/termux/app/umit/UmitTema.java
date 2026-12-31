@@ -8,6 +8,7 @@ import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.InsetDrawable;
+import android.graphics.drawable.LayerDrawable;
 import android.graphics.drawable.RippleDrawable;
 import android.view.View;
 import android.view.ViewGroup;
@@ -102,10 +103,14 @@ public final class UmitTema {
     }
 
     public static Drawable altCubuk(Context c) {
-        GradientDrawable g = sekil(c, saydam(vurgu(), 0x14), saydam(vurgu(), 0x35), 0);
-        float r = UmitStil.dp(c, 22);
-        g.setCornerRadii(new float[]{r, r, r, r, 0, 0, 0, 0});
-        return g;
+        // Koyu panel, üstte parlak çizgi
+        GradientDrawable cizgi = new GradientDrawable();
+        cizgi.setColor(vurgu());
+        GradientDrawable panel = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
+            new int[]{karistir(zemin(), vurgu(), 0.22f), karistir(zemin(), vurgu(), 0.05f)});
+        LayerDrawable l = new LayerDrawable(new Drawable[]{cizgi, panel});
+        l.setLayerInset(1, 0, UmitStil.dp(c, 2), 0, 0);
+        return l;
     }
 
     static Drawable sayfa(Context c) {

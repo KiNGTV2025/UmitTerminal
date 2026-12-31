@@ -968,6 +968,7 @@ public final class TermuxActivity extends AppCompatActivity implements ServiceCo
         }
         findViewById(R.id.terminal_toolbar_view_pager).setBackground(com.termux.app.umit.UmitTema.altCubuk(this));
         if (mExtraKeysView != null && mTermuxTerminalExtraKeys != null) {
+            mExtraKeysView.setTusRengi(vurgu);
             mExtraKeysView.setButtonColors(yazi, vurgu, 0, (vurgu & 0x00FFFFFF) | 0x44000000);
             mExtraKeysView.reload(mTermuxTerminalExtraKeys.getExtraKeysInfo(), mTerminalToolbarDefaultHeight);
         }

@@ -48,6 +48,7 @@ public class TerminalToolbarViewPager {
                 extraKeysView.setButtonTextAllCaps(mActivity.getProperties().shouldExtraKeysTextBeAllCaps());
                 mActivity.setExtraKeysView(extraKeysView);
                 mActivity.umitTema();
+                extraKeysView.setTusRengi(com.termux.app.umit.UmitTema.vurgu());
                 extraKeysView.reload(mActivity.getTermuxTerminalExtraKeys().getExtraKeysInfo(),
                     mActivity.getTerminalToolbarDefaultHeight());
 

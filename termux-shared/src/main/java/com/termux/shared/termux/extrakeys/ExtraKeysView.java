@@ -1,5 +1,11 @@
 package com.termux.shared.termux.extrakeys;
 
+import android.graphics.drawable.StateListDrawable;
+import android.graphics.drawable.LayerDrawable;
+import android.graphics.drawable.GradientDrawable;
+import android.graphics.drawable.Drawable;
+import android.graphics.Typeface;
+import android.graphics.Color;
 import android.annotation.SuppressLint;
 import android.content.Context;
 import android.os.Build;
@@ -375,6 +381,65 @@ public final class ExtraKeysView extends GridLayout {
 
 
 
+    /** 3B tuşların ana rengi (tema vurgusu). */
+    private int mTusRengi = 0xFF8CFFA6;
+
+    public void setTusRengi(int renk) {
+        mTusRengi = renk;
+    }
+
+    private static int karistir(int a, int b, float oran) {
+        return Color.rgb(
+            Math.round(Color.red(a) + (Color.red(b) - Color.red(a)) * oran),
+            Math.round(Color.green(a) + (Color.green(b) - Color.green(a)) * oran),
+            Math.round(Color.blue(a) + (Color.blue(b) - Color.blue(a)) * oran));
+    }
+
+    private int px(float dp) {
+        return Math.round(dp * getResources().getDisplayMetrics().density);
+    }
+
+    private GradientDrawable katman(int ust, int alt, float kose) {
+        GradientDrawable g = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, new int[]{ust, alt});
+        g.setCornerRadius(px(kose));
+        return g;
+    }
+
+    /** Katmanlar: gölge, tuşun yan yüzü, parlak kenar, üst yüz. Basılınca üst yüz aşağı iner. */
+    private Drawable tusCizimi(boolean parlak, boolean basili) {
+        float ust = parlak ? 0.62f : 0.40f, alt = parlak ? 0.42f : 0.22f;
+        LayerDrawable l = new LayerDrawable(new Drawable[]{
+            katman(0xFF020604, 0xFF020604, 11),
+            katman(karistir(Color.BLACK, mTusRengi, 0.14f), karistir(Color.BLACK, mTusRengi, 0.08f), 10),
+            katman(karistir(Color.BLACK, mTusRengi, 0.75f), karistir(Color.BLACK, mTusRengi, 0.25f), 9),
+            katman(karistir(Color.BLACK, mTusRengi, ust), karistir(Color.BLACK, mTusRengi, alt), 8)
+        });
+        int inis = basili ? px(4) : 0;
+        int yan = px(3), tepe = px(3), taban = px(2);
+        l.setLayerInset(0, px(2), px(2), px(2), 0);
+        l.setLayerInset(1, yan, tepe + inis, yan, taban);
+        l.setLayerInset(2, yan + px(1), tepe + inis, yan + px(1), taban + px(6) - inis);
+        l.setLayerInset(3, yan + px(2), tepe + inis + px(1.5f), yan + px(2), taban + px(7) - inis);
+        return l;
+    }
+
+    private void ucBoyutluYap(MaterialButton button, String tus) {
+        boolean parlak = "ESC".equals(tus) || "CTRL".equals(tus) || "ALT".equals(tus);
+        StateListDrawable d = new StateListDrawable();
+        d.addState(new int[]{android.R.attr.state_pressed}, tusCizimi(parlak, true));
+        d.addState(new int[]{}, tusCizimi(parlak, false));
+        button.setStateListAnimator(null);
+        button.setBackground(d);
+        button.setBackgroundTintList(null); // Material rengi çizimi düzleştirmesin
+        button.setMinHeight(0);
+        button.setMinimumHeight(0);
+        button.setMinWidth(0);
+        button.setMinimumWidth(0);
+        button.setTypeface(Typeface.DEFAULT_BOLD);
+        button.setShadowLayer(px(2), 0, px(1), 0xCC000000);
+        button.setPadding(0, 0, 0, px(5));
+    }
+
     /**
      * Reload this instance of {@link ExtraKeysView} with the info passed in {@code extraKeysInfo}.
      *
@@ -391,6 +456,10 @@ public final class ExtraKeysView extends GridLayout {
             state.buttons = new ArrayList<>();
 
         removeAllViews();
+
+        // 3B tuşlarda yazı açık renk, basılı CTRL/ALT sarı görünür
+        mButtonTextColor = karistir(Color.WHITE, mTusRengi, 0.2f);
+        mButtonActiveTextColor = 0xFFFFD54F;
 
         ExtraKeyButton[][] buttons = extraKeysInfo.getMatrix();
 
@@ -413,6 +482,7 @@ public final class ExtraKeysView extends GridLayout {
                 button.setTextColor(mButtonTextColor);
                 button.setAllCaps(mButtonTextAllCaps);
                 button.setPadding(0, 0, 0, 0);
+                ucBoyutluYap(button, buttonInfo.getKey());
 
                 button.setOnClickListener(view -> {
                     performExtraKeyButtonHapticFeedback(view, buttonInfo, button);
@@ -422,7 +492,7 @@ public final class ExtraKeysView extends GridLayout {
                 button.setOnTouchListener((view, event) -> {
                     switch (event.getAction()) {
                         case MotionEvent.ACTION_DOWN:
-                            view.setBackgroundColor(mButtonActiveBackgroundColor);
+                            view.setPressed(true);
                             // Start long press scheduled executors which will be stopped in next MotionEvent
                             startScheduledExecutors(view, buttonInfo, button);
                             return true;
@@ -432,23 +502,23 @@ public final class ExtraKeysView extends GridLayout {
                                 // Show popup on swipe up
                                 if (mPopupWindow == null && event.getY() < 0) {
                                     stopScheduledExecutors();
-                                    view.setBackgroundColor(mButtonBackgroundColor);
+                                    view.setPressed(false);
                                     showPopup(view, buttonInfo.getPopup());
                                 }
                                 if (mPopupWindow != null && event.getY() > 0) {
-                                    view.setBackgroundColor(mButtonActiveBackgroundColor);
+                                    view.setPressed(true);
                                     dismissPopup();
                                 }
                             }
                             return true;
 
                         case MotionEvent.ACTION_CANCEL:
-                            view.setBackgroundColor(mButtonBackgroundColor);
+                            view.setPressed(false);
                             stopScheduledExecutors();
                             return true;
 
                         case MotionEvent.ACTION_UP:
-                            view.setBackgroundColor(mButtonBackgroundColor);
+                            view.setPressed(false);
                             stopScheduledExecutors();
                             // If ACTION_UP up was not from a repetitive key or was with a key with a popup button
                             if (mLongPressCount == 0 || mPopupWindow != null) {
