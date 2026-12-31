@@ -26,17 +26,30 @@ import java.net.URL;
 public class UmitGuncelleme extends AppCompatActivity {
 
     private static final String DURUM = "com.umterm.GUNCELLEME_DURUMU";
-    private static boolean denetlendi;
+    private static long sonDenetim;
 
     public static void denetle(Activity a) {
-        if (denetlendi || BuildConfig.UMIT_DEPO.isEmpty()) return;
-        denetlendi = true;
+        denetle(a, false);
+    }
+
+    /** elle: kullanıcı istediyse bekleme süresi atlanır ve sonuç her durumda bildirilir. */
+    static void denetle(Activity a, boolean elle) {
+        if (BuildConfig.UMIT_DEPO.isEmpty()) {
+            if (elle) bildir(a, "Bu APK GitHub'da derlenmediği için güncelleme denetlenemiyor.");
+            return;
+        }
+        long simdi = System.currentTimeMillis();
+        if (!elle && simdi - sonDenetim < 10 * 60 * 1000) return;
+        sonDenetim = simdi;
         new Thread(() -> {
             try {
                 JSONObject s = new JSONObject(oku("https://api.github.com/repos/" + BuildConfig.UMIT_DEPO + "/releases/latest"));
                 String etiket = s.getString("tag_name"); // v1.0.0-42
                 int yeni = Integer.parseInt(etiket.substring(etiket.lastIndexOf('-') + 1));
-                if (yeni <= BuildConfig.VERSION_CODE) return;
+                if (yeni <= BuildConfig.VERSION_CODE) {
+                    if (elle) bildir(a, "Güncel sürüm kurulu (#" + BuildConfig.VERSION_CODE + ")");
+                    return;
+                }
                 String ad = "UmitTerminal_" + Build.SUPPORTED_ABIS[0] + ".apk";
                 JSONArray dosyalar = s.getJSONArray("assets");
                 for (int i = 0; i < dosyalar.length(); i++) {
@@ -55,11 +68,17 @@ public class UmitGuncelleme extends AppCompatActivity {
                     });
                     return;
                 }
-            } catch (Exception ignored) {
-                // İnternet yoksa sessizce geçilir, sonraki açılışta yeniden denenir
-                denetlendi = false;
+                if (elle) bildir(a, "Yeni sürümde bu cihaza uygun APK yok.");
+            } catch (Exception e) {
+                // Kendiliğinden denetimde sessiz kalınır, sonraki açılışta yeniden denenir
+                sonDenetim = 0;
+                if (elle) bildir(a, "Denetlenemedi: " + e.getMessage());
             }
         }).start();
+    }
+
+    private static void bildir(Activity a, String mesaj) {
+        a.runOnUiThread(() -> Toast.makeText(a, mesaj, Toast.LENGTH_LONG).show());
     }
 
     private static HttpURLConnection baglan(String adres) throws Exception {
