@@ -93,12 +93,12 @@ public class UmitGuncelleme extends AppCompatActivity {
                         if (a.isFinishing() || a.isDestroyed()) return;
                         if (acik != null && acik.isShowing()) return;
                         acik = UmitTema.goster(new AlertDialog.Builder(a)
-                            .setTitle("Yeni sürüm var (#" + yeni + ")")
+                            .setTitle(UmitDil.c("Yeni sürüm var") + " (#" + yeni + ")")
                             .setMessage("Boyut: " + mb(boyut) + " MB\n\nŞimdi güncellensin mi? Kurulum sırasında açık oturumlar kapanır.")
-                            .setPositiveButton("Güncelle", (x, w) ->
+                            .setPositiveButton(UmitDil.c("Güncelle"), (x, w) ->
                                 a.startActivity(new Intent(a, UmitGuncelleme.class)
                                     .putExtra("adres", adres).putExtra("boyut", boyut).putExtra("surum", yeni)))
-                            .setNegativeButton("Sonra", (x, w) -> ertelenen = yeni)
+                            .setNegativeButton(UmitDil.c("Sonra"), (x, w) -> ertelenen = yeni)
                             .setCancelable(false) // geri tuşu veya dışarı dokunma kapatmasın
                             );
                     });
@@ -150,6 +150,7 @@ public class UmitGuncelleme extends AppCompatActivity {
     private final BroadcastReceiver sonuc = new BroadcastReceiver() {
         @Override
         public void onReceive(Context c, Intent i) {
+            if (isFinishing() || isDestroyed()) return;
             if (i.getIntExtra(PackageInstaller.EXTRA_SESSION_ID, -1) != oturumNo) return;
             int kod = i.getIntExtra(PackageInstaller.EXTRA_STATUS, PackageInstaller.STATUS_FAILURE);
             if (kod == PackageInstaller.STATUS_PENDING_USER_ACTION) {
@@ -185,6 +186,7 @@ public class UmitGuncelleme extends AppCompatActivity {
     protected void onResume() {
         super.onResume();
         gorunur = true;
+        if (izinBekliyor && izinVar()) basla(); // ayarlardan izinle dönüldü
     }
 
     @Override
@@ -287,7 +289,7 @@ public class UmitGuncelleme extends AppCompatActivity {
 
     private TextView yazi(LinearLayout ust, String metin, int boy, int renk) {
         TextView t = new TextView(this);
-        t.setText(metin);
+        t.setText(UmitDil.c(metin));
         t.setTextSize(boy);
         t.setTextColor(renk);
         t.setGravity(Gravity.CENTER);
@@ -313,13 +315,22 @@ public class UmitGuncelleme extends AppCompatActivity {
     }
 
     private void eylemGoster(String ad, Runnable is) {
-        eylem.setText(ad);
+        eylem.setText(UmitDil.c(ad));
         eylem.setOnClickListener(v -> is.run());
         eylem.setVisibility(View.VISIBLE);
     }
 
     private void basla() {
         if (calisiyor) return;
+        // İzin indirmeden önce istenir: Android izin değişince uygulamayı kapatabilir
+        if (!izinVar()) {
+            izinBekliyor = true;
+            tarayici.setVisibility(View.VISIBLE);
+            durum.setText("Önce \"bilinmeyen uygulama yükleme\" iznini verin. Uygulama kapanırsa yeniden açın.");
+            eylemGoster("İzin ver", this::izinIste);
+            return;
+        }
+        izinBekliyor = false;
         calisiyor = true;
         iptal = false;
         onay = null;
@@ -331,9 +342,36 @@ public class UmitGuncelleme extends AppCompatActivity {
         new Thread(this::indirVeKur).start();
     }
 
+    private boolean izinBekliyor;
+
+    private boolean izinVar() {
+        return Build.VERSION.SDK_INT < 26 || getPackageManager().canRequestPackageInstalls();
+    }
+
+    private void izinIste() {
+        try {
+            startActivity(new Intent(android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                Uri.parse("package:" + getPackageName())));
+        } catch (Exception e) {
+            hata("İzin ekranı açılamadı: " + e.getMessage());
+        }
+    }
+
+    /** Yarıda kalan eski kurulum oturumlarını ve geçici APK'ları siler. */
+    private void eskileriTemizle(PackageInstaller kurucu) {
+        try {
+            for (PackageInstaller.SessionInfo s : kurucu.getMySessions())
+                kurucu.abandonSession(s.getSessionId());
+        } catch (Exception ignored) { }
+        File[] eskiler = getCacheDir().listFiles((k, ad) -> ad.startsWith("guncelleme-"));
+        if (eskiler != null)
+            for (File f : eskiler) f.delete();
+    }
+
     private void indirVeKur() {
         PackageInstaller kurucu = getPackageManager().getPackageInstaller();
         try {
+            eskileriTemizle(kurucu);
             int no = kurucu.createSession(new PackageInstaller.SessionParams(
                 PackageInstaller.SessionParams.MODE_FULL_INSTALL));
             oturumNo = no;
@@ -362,7 +400,7 @@ public class UmitGuncelleme extends AppCompatActivity {
             } finally {
                 if (gecici.exists() && !gecici.delete()) gecici.deleteOnExit();
             }
-        } catch (Exception e) {
+        } catch (Throwable e) { // bellek hatası gibi durumlarda da çökmesin
             String neden = e instanceof java.net.UnknownHostException
                 ? "GitHub adresine ulaşılamadı. İnterneti, VPN'i ve veri tasarrufunu kontrol edin."
                 : "Güncelleme başarısız: " + e.getMessage();

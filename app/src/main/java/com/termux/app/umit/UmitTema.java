@@ -239,12 +239,19 @@ public final class UmitTema {
             e.setBackgroundTintList(ColorStateList.valueOf(vurgu()));
         } else if (v instanceof Button) {
             ((Button) v).setTextColor(vurgu());
+            cevir((TextView) v);
         } else if (v instanceof TextView) {
             ((TextView) v).setTextColor(yazi());
+            cevir((TextView) v);
         } else if (v instanceof ViewGroup) {
             ViewGroup g = (ViewGroup) v;
             for (int i = 0; i < g.getChildCount(); i++) boya(g.getChildAt(i));
         }
+    }
+
+    private static void cevir(TextView t) {
+        String eski = t.getText().toString(), yeni = UmitDil.c(eski);
+        if (!yeni.equals(eski)) t.setText(yeni);
     }
 
     /** Pencereyi açar ve temaya boyar. */

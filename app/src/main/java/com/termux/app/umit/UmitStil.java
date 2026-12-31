@@ -18,7 +18,7 @@ final class UmitStil {
 
     static TextView baslik(Context c, String metin) {
         TextView t = new TextView(c);
-        t.setText(metin);
+        t.setText(UmitDil.c(metin));
         t.setTextSize(22);
         t.setTextColor(UmitTema.vurgu());
         t.setTypeface(Typeface.create("sans-serif-black", Typeface.NORMAL));
@@ -28,7 +28,7 @@ final class UmitStil {
 
     static TextView kart(Context c, String metin) {
         TextView t = new TextView(c);
-        t.setText(metin);
+        t.setText(UmitDil.c(metin));
         t.setTextSize(14);
         t.setTextColor(UmitTema.yazi());
         t.setGravity(Gravity.CENTER);
@@ -40,7 +40,7 @@ final class UmitStil {
 
     static Button dugme(Context c, String ad, Runnable is) {
         Button b = new Button(c);
-        b.setText(ad);
+        b.setText(UmitDil.c(ad));
         b.setAllCaps(false);
         b.setTextColor(UmitTema.vurgu());
         b.setBackground(UmitTema.dugme(c));

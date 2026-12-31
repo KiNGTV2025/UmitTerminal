@@ -80,10 +80,11 @@ public final class UmitGorunum {
     static void goster(TermuxActivity activity) {
         UmitTema.goster(new AlertDialog.Builder(activity)
             .setTitle("Görünüm")
-            .setItems(new String[]{"Tema", "Yazı tipi", "Klavye üstü tuşlar (ESC, CTRL…)"}, (d, i) -> {
+            .setItems(new String[]{"Tema", "Yazı tipi", "Klavye üstü tuşlar (ESC, CTRL…)", "Dil / Language"}, (d, i) -> {
                 if (i == 0) tema(activity);
                 else if (i == 1) yaziTipi(activity);
-                else tuslar(activity);
+                else if (i == 2) tuslar(activity);
+                else UmitDil.sec(activity);
             })
             .setNegativeButton("Kapat", null)
             );

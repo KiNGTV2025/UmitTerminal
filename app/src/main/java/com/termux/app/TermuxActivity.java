@@ -249,6 +249,7 @@ public final class TermuxActivity extends AppCompatActivity implements ServiceCo
         setTerminalToolbarView(savedInstanceState);
 
         setSettingsButtonView();
+        com.termux.app.umit.UmitDil.yukle(this);
         com.termux.app.umit.UmitMotd.yaz(this);
         findViewById(R.id.umit_menu).setOnClickListener(v -> getDrawer().openDrawer(android.view.Gravity.LEFT));
         findViewById(R.id.umit_komutlar).setOnClickListener(v -> com.termux.app.umit.UmitKomutlar.goster(this));
@@ -952,6 +953,9 @@ public final class TermuxActivity extends AppCompatActivity implements ServiceCo
     public void umitTema() {
         View ust = findViewById(R.id.umit_ust_cubuk);
         if (ust == null) return;
+        com.termux.app.umit.UmitDil.yukle(this);
+        ((TextView) findViewById(R.id.umit_komutlar)).setText(com.termux.app.umit.UmitDil.c("Merkez"));
+        ((TextView) findViewById(R.id.umit_py_ust)).setText(com.termux.app.umit.UmitDil.c("PY Aç"));
         int vurgu = com.termux.app.umit.UmitTema.vurgu();
         int yazi = com.termux.app.umit.UmitTema.yazi();
         android.content.res.ColorStateList ton = android.content.res.ColorStateList.valueOf(vurgu);
