@@ -279,26 +279,73 @@ public final class UmitGorunum {
         int durum = pm.getComponentEnabledSetting(takma(a, ad));
         boolean kullanimda = durum == android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_ENABLED
             || (ad.equals("yesil") && durum == android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_DEFAULT);
+        android.content.SharedPreferences depo = a.getSharedPreferences("umit_logo", Context.MODE_PRIVATE);
+        depo.edit().remove("bekleyen").apply();
         if (kullanimda) return;
         UmitTema.goster(new AlertDialog.Builder(a)
             .setTitle("Uygulama logosu")
-            .setMessage("Uygulama logosu seçilen tema renginde olsun mu?\n\nAna ekrandaki kısayol kaybolursa uygulama listesinden yeniden ekleyin.")
+            .setMessage("Uygulama logosu seçilen tema renginde olsun mu?")
             .setPositiveButton("Evet", (d, w) -> {
-                try {
-                    // Önce yenisi açılır; uygulama hiçbir an simgesiz kalmaz
-                    pm.setComponentEnabledSetting(takma(a, ad),
-                        android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_ENABLED,
-                        android.content.pm.PackageManager.DONT_KILL_APP);
-                    for (String diger : logolar())
-                        if (!diger.equals(ad))
-                            pm.setComponentEnabledSetting(takma(a, diger),
-                                android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
-                                android.content.pm.PackageManager.DONT_KILL_APP);
-                } catch (RuntimeException e) {
-                    hata(a, e);
+                if (UmitYenidenAc.acabilir(a)) {
+                    kapatGosterAc(a, depo, ad);
+                    return;
                 }
+                // Android 10+ uygulamanın kendini açmasına yalnızca bu izinle olanak verir
+                UmitTema.goster(new AlertDialog.Builder(a)
+                    .setMessage("Uygulamanın kendiliğinden açılması için \"Diğer uygulamaların üzerinde göster\" iznini verin, sonra temayı yeniden seçin.")
+                    .setPositiveButton("İzin ver", (x, y) -> {
+                        try {
+                            a.startActivity(new android.content.Intent(
+                                android.provider.Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                                android.net.Uri.parse("package:" + a.getPackageName())));
+                        } catch (RuntimeException e) {
+                            hata(a, e);
+                        }
+                    })
+                    .setNegativeButton("Vazgeç", null));
             })
             .setNegativeButton("Hayır", null));
+    }
+
+    /** Ana ekrana iner, yeni logo görünür, birkaç saniye sonra uygulama geri açılır. */
+    private static void kapatGosterAc(TermuxActivity a, android.content.SharedPreferences depo, String ad) {
+        depo.edit().putString("bekleyen", ad).apply();
+        UmitTema.tost(a.getApplicationContext(),
+            UmitDil.c("Logo değiştiriliyor, uygulama birazdan yeniden açılacak."), Toast.LENGTH_LONG).show();
+        Context c = a.getApplicationContext();
+        android.content.Intent ac = new android.content.Intent(c, TermuxActivity.class)
+            .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK);
+        // Alarm, süreç kapatılsa da çalışır
+        android.app.AlarmManager alarm = (android.app.AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
+        if (alarm != null)
+            alarm.setExact(android.app.AlarmManager.RTC, System.currentTimeMillis() + 4000,
+                android.app.PendingIntent.getActivity(c, 77, ac, android.app.PendingIntent.FLAG_UPDATE_CURRENT));
+        a.moveTaskToBack(true); // arka plana geçince logo değişir
+    }
+
+    /**
+     * Logoyu uygulama arka plana geçince değiştirir: Android simge değişirken açık ekranı kapatır.
+     * Süreç ve terminal oturumları çalışmaya devam eder.
+     */
+    public static void bekleyenLogoyuUygula(Context c) {
+        android.content.SharedPreferences depo = c.getSharedPreferences("umit_logo", Context.MODE_PRIVATE);
+        String ad = depo.getString("bekleyen", null);
+        if (ad == null || !logolar().contains(ad)) return;
+        depo.edit().remove("bekleyen").apply();
+        android.content.pm.PackageManager pm = c.getPackageManager();
+        try {
+            // Önce yenisi açılır; uygulama hiçbir an simgesiz kalmaz
+            pm.setComponentEnabledSetting(takma(c, ad),
+                android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_ENABLED,
+                android.content.pm.PackageManager.DONT_KILL_APP);
+            for (String diger : logolar())
+                if (!diger.equals(ad))
+                    pm.setComponentEnabledSetting(takma(c, diger),
+                        android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
+                        android.content.pm.PackageManager.DONT_KILL_APP);
+        } catch (RuntimeException e) {
+            hata(c, e);
+        }
     }
 
     private static void yaziTipi(TermuxActivity activity) {

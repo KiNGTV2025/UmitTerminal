@@ -33,14 +33,19 @@ public class TermuxApplication extends Application {
 
         com.termux.shared.interact.PencereKancasi.ayarla(new com.termux.app.umit.UmitKanca());
         registerActivityLifecycleCallbacks(new ActivityLifecycleCallbacks() {
+            private int gorunen;
             @Override public void onActivityStarted(android.app.Activity a) {
+                gorunen++;
                 if (a instanceof com.termux.shared.activities.ReportActivity)
                     com.termux.app.umit.UmitTema.hakkinda((androidx.appcompat.app.AppCompatActivity) a);
             }
             @Override public void onActivityCreated(android.app.Activity a, android.os.Bundle b) { }
             @Override public void onActivityResumed(android.app.Activity a) { }
             @Override public void onActivityPaused(android.app.Activity a) { }
-            @Override public void onActivityStopped(android.app.Activity a) { }
+            @Override public void onActivityStopped(android.app.Activity a) {
+                if (--gorunen == 0 && !a.isChangingConfigurations())
+                    com.termux.app.umit.UmitGorunum.bekleyenLogoyuUygula(a.getApplicationContext());
+            }
             @Override public void onActivitySaveInstanceState(android.app.Activity a, android.os.Bundle b) { }
             @Override public void onActivityDestroyed(android.app.Activity a) { }
         });
