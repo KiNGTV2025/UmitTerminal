@@ -544,7 +544,10 @@ public class TermuxTerminalSessionActivityClient extends TermuxTerminalSessionCl
                 mActivity.getTerminalView().setBackgroundResource(com.termux.R.drawable.umit_arkaplan);
 
             final Typeface newTypeface = (fontFile.exists() && fontFile.length() > 0) ? Typeface.createFromFile(fontFile) : Typeface.MONOSPACE;
-            mActivity.getTerminalView().setTypeface(newTypeface);
+            com.termux.app.umit.UmitTema.belirginRenkler(TerminalColors.COLOR_SCHEME.mDefaultColors);
+            if (mActivity.getCurrentSession() != null && mActivity.getCurrentSession().getEmulator() != null)
+                mActivity.getCurrentSession().getEmulator().mColors.reset();
+            mActivity.getTerminalView().setTypeface(Typeface.create(newTypeface, Typeface.BOLD));
             mActivity.umitTema();
         } catch (Exception e) {
             Logger.logStackTraceWithMessage(LOG_TAG, "Error in checkForFontAndColors()", e);

@@ -83,6 +83,13 @@ public final class TerminalRenderer {
         }
     }
 
+    /** Hata ve başarı satırları; "Hatalı: 0" hata sayılmaz. */
+    private static final java.util.regex.Pattern HATA = java.util.regex.Pattern.compile(
+        "Traceback|\\b\\w*(Error|Exception)\\b|\\b(ERROR|FAILED|HATA)\\b|Hata:|Hatalı: *[1-9]|command not found|No such file|Permission denied");
+    private static final java.util.regex.Pattern TAMAM = java.util.regex.Pattern.compile("\\] OK:");
+    /** Çizilen satırın varsayılan renkli yazısına uygulanacak palet sırası; -1: değiştirme. */
+    private int mSatirRengi = -1;
+
     /** Render the terminal to a canvas with at a specified row scroll, and an optional rectangular selection. */
     public final void render(TerminalEmulator mEmulator, Canvas canvas, int topRow,
                              int selectionY1, int selectionY2, int selectionX1, int selectionX2) {
@@ -113,6 +120,8 @@ public final class TerminalRenderer {
             TerminalRow lineObject = screen.allocateFullLineIfNecessary(screen.externalToInternalRow(row));
             final char[] line = lineObject.mText;
             final int charsUsedInLine = lineObject.getSpaceUsed();
+            final String satir = new String(line, 0, charsUsedInLine);
+            mSatirRengi = HATA.matcher(satir).find() ? 9 : TAMAM.matcher(satir).find() ? 10 : -1;
 
             long lastRunStyle = 0;
             boolean lastRunInsideCursor = false;
@@ -268,6 +277,8 @@ public final class TerminalRenderer {
         final boolean italic = (effect & TextStyle.CHARACTER_ATTRIBUTE_ITALIC) != 0;
         final boolean strikeThrough = (effect & TextStyle.CHARACTER_ATTRIBUTE_STRIKETHROUGH) != 0;
         final boolean dim = (effect & TextStyle.CHARACTER_ATTRIBUTE_DIM) != 0;
+
+        if (mSatirRengi >= 0 && foreColor == TextStyle.COLOR_INDEX_FOREGROUND) foreColor = mSatirRengi;
 
         if ((foreColor & 0xff000000) != 0xff000000) {
             // Let bold have bright colors if applicable (one of the first 8):

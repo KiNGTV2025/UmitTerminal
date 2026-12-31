@@ -546,10 +546,6 @@ public class TermuxUtils {
 
         StringBuilder markdownString = new StringBuilder();
 
-        // ✈ işareti ekranda Telegram ikonuna dönüşür (MarkdownUtils)
-        markdownString.append(MarkdownUtils.getLinkMarkdownString("✈ Ümitmod", "https://t.me/umitmod"));
-        markdownString.append("\n");
-
         return markdownString.toString();
     }
 

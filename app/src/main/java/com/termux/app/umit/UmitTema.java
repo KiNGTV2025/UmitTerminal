@@ -207,7 +207,7 @@ public final class UmitTema {
             0.299f * r, 0.587f * r, 0.114f * r, 0, 0,
             0.299f * g, 0.587f * g, 0.114f * g, 0, 0,
             0.299f * b, 0.587f * b, 0.114f * b, 0, 0,
-            0, 0, 0, 1, 0}));
+            0, 0, 0, 0.4f, 0}));
         return new LayerDrawable(new Drawable[]{new ColorDrawable(zeminRengi), logo});
     }
 
@@ -403,5 +403,94 @@ public final class UmitTema {
                     if (p != null) p.mutate().setTint(vurgu());
             }
         }
+    }
+
+    /** Hakkında ekranı: tema renkleri ve altta 3 boyutlu Telegram düğmesi. */
+    public static void hakkinda(androidx.appcompat.app.AppCompatActivity a) {
+        if (a.getSupportActionBar() == null
+            || !UmitDil.c("Hakkında").contentEquals(String.valueOf(a.getSupportActionBar().getTitle()))) return;
+        ViewGroup icerik = a.findViewById(android.R.id.content);
+        ViewGroup kok = (ViewGroup) icerik.getChildAt(0);
+        if (kok == null || kok.findViewWithTag("umitmod") != null) return;
+        ekran(a);
+        kok.setBackgroundColor(zemin());
+        androidx.appcompat.widget.Toolbar cubuk = a.findViewById(com.termux.shared.R.id.toolbar);
+        if (cubuk != null) {
+            int renk = karistir(zemin(), vurgu(), 0.10f);
+            cubuk.setBackgroundColor(renk);
+            if (cubuk.getParent() instanceof View) ((View) cubuk.getParent()).setBackgroundColor(renk);
+            cubuk.setTitleTextColor(vurgu());
+            if (cubuk.getOverflowIcon() != null) cubuk.getOverflowIcon().mutate().setTint(vurgu());
+        }
+        androidx.recyclerview.widget.RecyclerView liste = a.findViewById(com.termux.shared.R.id.recycler_view);
+        if (liste == null) return;
+        liste.addOnChildAttachStateChangeListener(
+            new androidx.recyclerview.widget.RecyclerView.OnChildAttachStateChangeListener() {
+                @Override public void onChildViewAttachedToWindow(View v) { raporBoya(v); }
+                @Override public void onChildViewDetachedFromWindow(View v) { }
+            });
+        for (int i = 0; i < liste.getChildCount(); i++) raporBoya(liste.getChildAt(i));
+        liste.setLayoutParams(new android.widget.LinearLayout.LayoutParams(-1, 0, 1));
+
+        int mavi = 0xFF229ED9;
+        GradientDrawable yan = sekil(a, 0xFF0E5A82, 0, 22);
+        GradientDrawable yuz = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
+            new int[]{0xFF4FC3F7, mavi, 0xFF1C85BA});
+        yuz.setCornerRadius(UmitStil.dp(a, 22));
+        yuz.setStroke(UmitStil.dp(a, 1), 0x80FFFFFF);
+        LayerDrawable kabarik = new LayerDrawable(new Drawable[]{yan, yuz});
+        kabarik.setLayerInset(1, 0, 0, 0, UmitStil.dp(a, 6));
+
+        android.widget.LinearLayout dugme = new android.widget.LinearLayout(a);
+        dugme.setTag("umitmod");
+        dugme.setGravity(android.view.Gravity.CENTER);
+        dugme.setBackground(new RippleDrawable(ColorStateList.valueOf(0x55FFFFFF), kabarik, null));
+        dugme.setPadding(0, 0, 0, UmitStil.dp(a, 6));
+        dugme.setElevation(UmitStil.dp(a, 8));
+        android.widget.ImageView simge = new android.widget.ImageView(a);
+        simge.setImageResource(com.termux.shared.R.drawable.ic_telegram_umit);
+        dugme.addView(simge, UmitStil.dp(a, 34), UmitStil.dp(a, 34));
+        TextView ad = new TextView(a);
+        ad.setText("Ümitmod");
+        ad.setTextSize(20);
+        ad.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
+        ad.setTextColor(Color.WHITE);
+        ad.setShadowLayer(3, 0, 3, 0x80000000);
+        ad.setPadding(UmitStil.dp(a, 12), 0, 0, 0);
+        dugme.addView(ad);
+        dugme.setOnClickListener(v -> {
+            try {
+                a.startActivity(new android.content.Intent(android.content.Intent.ACTION_VIEW,
+                    android.net.Uri.parse("https://t.me/umitmod")));
+            } catch (android.content.ActivityNotFoundException e) {
+                tost(a, "https://t.me/umitmod", android.widget.Toast.LENGTH_LONG).show();
+            }
+        });
+        android.widget.LinearLayout.LayoutParams lp =
+            new android.widget.LinearLayout.LayoutParams(-1, UmitStil.dp(a, 62));
+        lp.setMargins(UmitStil.dp(a, 24), UmitStil.dp(a, 8), UmitStil.dp(a, 24), UmitStil.dp(a, 16));
+        kok.addView(dugme, lp);
+    }
+
+    private static void raporBoya(View v) {
+        if (v instanceof TextView) {
+            ((TextView) v).setTextColor(yazi());
+            ((TextView) v).setLinkTextColor(vurgu());
+        } else if (v instanceof ViewGroup) {
+            ViewGroup g = (ViewGroup) v;
+            for (int i = 0; i < g.getChildCount(); i++) raporBoya(g.getChildAt(i));
+        }
+    }
+
+    /** Hata, başarı ve uyarı renklerini temadan bağımsız, canlı tutar. */
+    public static void belirginRenkler(int[] palet) {
+        int z = palet[com.termux.terminal.TextStyle.COLOR_INDEX_BACKGROUND];
+        boolean acik = Color.red(z) * 299 + Color.green(z) * 587 + Color.blue(z) * 114 > 140000;
+        int kirmizi = acik ? 0xFFC40000 : 0xFFFF5252;
+        int yesil = acik ? 0xFF00701A : 0xFF4DFF7C;
+        int sari = acik ? 0xFF8A5A00 : 0xFFFFD740;
+        palet[1] = palet[9] = kirmizi;
+        palet[2] = palet[10] = yesil;
+        palet[3] = palet[11] = sari;
     }
 }

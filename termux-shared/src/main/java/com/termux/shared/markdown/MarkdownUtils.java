@@ -167,21 +167,6 @@ public class MarkdownUtils {
                     }
                 }
             })
-            .usePlugin(new AbstractMarkwonPlugin() {
-                @Override
-                public void afterSetText(@NonNull android.widget.TextView textView) {
-                    if (!(textView.getText() instanceof android.text.Spannable)) return;
-                    android.text.Spannable text = (android.text.Spannable) textView.getText();
-                    int i = text.toString().indexOf("\u2708 \u00dcmitmod");
-                    if (i < 0) return;
-                    android.graphics.drawable.Drawable icon = ContextCompat.getDrawable(context, R.drawable.ic_telegram_umit);
-                    if (icon == null) return;
-                    int size = Math.round(textView.getTextSize() * 1.3f);
-                    icon.setBounds(0, 0, size, size);
-                    text.setSpan(new android.text.style.ImageSpan(icon, android.text.style.ImageSpan.ALIGN_BOTTOM),
-                        i, i + 1, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-                }
-            })
             .build();
     }
 
