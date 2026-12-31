@@ -32,6 +32,12 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 
 import java.io.ByteArrayOutputStream;
+import java.util.concurrent.atomic.AtomicReference;
+import java.util.concurrent.atomic.AtomicLong;
+import java.io.RandomAccessFile;
+import java.io.IOException;
+import java.io.FileInputStream;
+import java.io.File;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.net.HttpURLConnection;
@@ -220,18 +226,16 @@ public class UmitGuncelleme extends AppCompatActivity {
         kok.addView(satir, new LinearLayout.LayoutParams(-1, -2));
         durum = yazi(kok, "", 12, UmitTema.yazi());
 
+        // Düğmeler alt alta ve tam genişlikte: dar ekranda sıkışıp yazı bölünmez
         LinearLayout dugmeler = new LinearLayout(this);
-        dugmeler.setGravity(Gravity.END);
-        eylem = UmitStil.dugme(this, "", () -> { });
-        dugmeler.addView(eylem);
-        tarayici = UmitStil.dugme(this, "Tarayıcıdan indir", this::tarayicidaAc);
+        dugmeler.setOrientation(LinearLayout.VERTICAL);
+        eylem = dugmeEkle(dugmeler, "", () -> { });
+        tarayici = dugmeEkle(dugmeler, "Tarayıcıdan indir", this::tarayicidaAc);
         tarayici.setVisibility(View.GONE);
-        dugmeler.addView(tarayici);
-        Button vazgec = UmitStil.dugme(this, "İptal", this::finish);
-        LinearLayout.LayoutParams ara = new LinearLayout.LayoutParams(-2, -2);
-        ara.setMarginStart(UmitStil.dp(this, 8));
-        dugmeler.addView(vazgec, ara);
-        kok.addView(dugmeler, new LinearLayout.LayoutParams(-1, -2));
+        dugmeEkle(dugmeler, "İptal", this::finish);
+        LinearLayout.LayoutParams alt = new LinearLayout.LayoutParams(-1, -2);
+        alt.setMargins(0, b / 2, 0, b / 2);
+        kok.addView(dugmeler, alt);
 
         ScrollView kaydir = new ScrollView(this);
         kaydir.addView(kok);
@@ -243,6 +247,42 @@ public class UmitGuncelleme extends AppCompatActivity {
         getWindow().setBackgroundDrawable(zemin);
         int genislik = Math.min(UmitStil.dp(this, 360), getResources().getDisplayMetrics().widthPixels * 92 / 100);
         getWindow().setLayout(genislik, -2);
+    }
+
+    private Button dugmeEkle(LinearLayout ust, String ad, Runnable is) {
+        Button d = UmitStil.dugme(this, ad, is);
+        d.setBackground(UmitTema.dugme3b(this));
+        d.setTextColor(UmitTema.dugmeYazi());
+        d.setTypeface(Typeface.DEFAULT_BOLD);
+        d.setSingleLine(true);
+        d.setPadding(0, 0, 0, UmitStil.dp(this, 4));
+        LinearLayout.LayoutParams yer = new LinearLayout.LayoutParams(-1, UmitStil.dp(this, 48));
+        yer.setMargins(0, UmitStil.dp(this, 10), 0, 0);
+        ust.addView(d, yer);
+        return d;
+    }
+
+    /** Ağ adresi anlık çözülemezse birkaç kez daha dener. */
+    private HttpURLConnection inatlaBaglan(String aralik) throws Exception {
+        for (int deneme = 1; ; deneme++) {
+            try {
+                HttpURLConnection c = (HttpURLConnection) new URL(adres).openConnection();
+                c.setConnectTimeout(15000);
+                c.setReadTimeout(30000);
+                // Sıkıştırma istenirse bayt aralıkları ve boyut tutmaz
+                c.setRequestProperty("Accept-Encoding", "identity");
+                if (aralik != null) c.setRequestProperty("Range", aralik);
+                int kod = c.getResponseCode();
+                if (kod != 200 && kod != 206) throw new Exception("Sunucu hatası " + kod);
+                return c;
+            } catch (java.net.UnknownHostException | java.net.ConnectException
+                     | java.net.SocketTimeoutException e) {
+                if (deneme >= 4 || iptal) throw e;
+                int sira = deneme + 1;
+                runOnUiThread(() -> durum.setText("Bağlantı kurulamadı, tekrar deneniyor (" + sira + "/4)…"));
+                Thread.sleep(2000L * deneme);
+            }
+        }
     }
 
     private TextView yazi(LinearLayout ust, String metin, int boy, int renk) {
@@ -297,35 +337,15 @@ public class UmitGuncelleme extends AppCompatActivity {
             int no = kurucu.createSession(new PackageInstaller.SessionParams(
                 PackageInstaller.SessionParams.MODE_FULL_INSTALL));
             oturumNo = no;
+            File gecici = new File(getCacheDir(), "guncelleme-" + no + ".apk");
             try (PackageInstaller.Session oturum = kurucu.openSession(no)) {
-                HttpURLConnection bag = baglan(adres);
-                long toplam = boyut > 0 ? boyut : bag.getContentLength();
-                long inen = 0;
-                try (InputStream in = bag.getInputStream();
-                     OutputStream out = oturum.openWrite("umit.apk", 0, -1)) {
+                long inen = indir(gecici);
+                if (iptal) return;
+                try (InputStream in = new FileInputStream(gecici);
+                     OutputStream out = oturum.openWrite("umit.apk", 0, inen)) {
                     byte[] t = new byte[65536];
                     int n;
-                    long son = System.currentTimeMillis(), sonInen = 0;
-                    double ortalama = 0;
-                    while ((n = in.read(t)) != -1) {
-                        if (iptal) return;
-                        out.write(t, 0, n);
-                        inen += n;
-                        long simdi = System.currentTimeMillis();
-                        if (simdi - son >= 500) {
-                            double anlik = (inen - sonInen) * 1000.0 / (simdi - son);
-                            ortalama = ortalama == 0 ? anlik : ortalama * 0.7 + anlik * 0.3;
-                            son = simdi;
-                            sonInen = inen;
-                            long su = inen;
-                            double h = ortalama;
-                            runOnUiThread(() -> {
-                                durum.setText("");
-                                ilerle(su, toplam, h);
-                            });
-                        }
-                    }
-                    if (toplam > 0 && inen != toplam) throw new Exception("İndirme yarım kaldı");
+                    while ((n = in.read(t)) != -1) out.write(t, 0, n);
                     oturum.fsync(out);
                 }
                 long su = inen;
@@ -339,9 +359,106 @@ public class UmitGuncelleme extends AppCompatActivity {
                 // 0x02000000 = FLAG_MUTABLE: sistem sonucu bu niyetin içine yazar
                 oturum.commit(PendingIntent.getBroadcast(this, no, i,
                     PendingIntent.FLAG_UPDATE_CURRENT | 0x02000000).getIntentSender());
+            } finally {
+                if (gecici.exists() && !gecici.delete()) gecici.deleteOnExit();
             }
         } catch (Exception e) {
-            if (!iptal) runOnUiThread(() -> hata("Güncelleme başarısız: " + e.getMessage()));
+            String neden = e instanceof java.net.UnknownHostException
+                ? "GitHub adresine ulaşılamadı. İnterneti, VPN'i ve veri tasarrufunu kontrol edin."
+                : "Güncelleme başarısız: " + e.getMessage();
+            if (!iptal) runOnUiThread(() -> hata(neden));
+        }
+    }
+
+    private static final int PARCA = 6;
+
+    /** APK'yı parçalara bölüp aynı anda indirir; sunucu desteklemezse tek bağlantı kullanır. */
+    private long indir(File hedef) throws Exception {
+        HttpURLConnection ilk = inatlaBaglan("bytes=0-0");
+        long toplam = -1;
+        if (ilk.getResponseCode() == 206) {
+            String aralik = ilk.getHeaderField("Content-Range"); // bytes 0-0/12345
+            if (aralik != null) toplam = Long.parseLong(aralik.substring(aralik.lastIndexOf('/') + 1));
+        }
+        ilk.disconnect();
+        boolean parcali = toplam > PARCA;
+        if (!parcali) toplam = boyut;
+
+        int adet = parcali ? PARCA : 1;
+        AtomicLong inen = new AtomicLong();
+        AtomicReference<Exception> sorun = new AtomicReference<>();
+        Thread[] isler = new Thread[adet];
+        for (int i = 0; i < adet; i++) {
+            long bas = parcali ? toplam * i / adet : 0;
+            long son = parcali ? toplam * (i + 1) / adet - 1 : -1;
+            isler[i] = new Thread(() -> {
+                try {
+                    parcaIndir(hedef, bas, son, inen, sorun);
+                } catch (Exception e) {
+                    sorun.compareAndSet(null, e);
+                }
+            });
+            isler[i].start();
+        }
+
+        long zaman = System.currentTimeMillis(), onceki = 0;
+        double ortalama = 0;
+        for (Thread is : isler) {
+            while (is.isAlive()) {
+                is.join(500);
+                long simdi = System.currentTimeMillis();
+                if (simdi - zaman < 500) continue;
+                long su = inen.get();
+                double anlik = Math.max(0, su - onceki) * 1000.0 / (simdi - zaman);
+                ortalama = ortalama == 0 ? anlik : ortalama * 0.7 + anlik * 0.3;
+                zaman = simdi;
+                onceki = su;
+                long t = toplam;
+                double h = ortalama;
+                if (!iptal) runOnUiThread(() -> {
+                    durum.setText("");
+                    ilerle(su, t, h);
+                });
+            }
+        }
+        if (sorun.get() != null) throw sorun.get();
+        if (!iptal && toplam > 0 && inen.get() != toplam) throw new Exception("İndirme yarım kaldı");
+        return inen.get();
+    }
+
+    /** Bir parçayı indirir; bağlantı koparsa kaldığı bayttan sürdürür. son = -1: dosyanın tamamı. */
+    private void parcaIndir(File hedef, long bas, long son, AtomicLong inen,
+                            AtomicReference<Exception> sorun) throws Exception {
+        long konum = bas;
+        int hata = 0;
+        while (!iptal && sorun.get() == null) {
+            try {
+                HttpURLConnection bag = inatlaBaglan(son < 0 ? null : "bytes=" + konum + "-" + son);
+                if (son >= 0 && bag.getResponseCode() != 206) throw new Exception("Sunucu parçalı indirmeyi reddetti");
+                try (InputStream in = bag.getInputStream();
+                     RandomAccessFile out = new RandomAccessFile(hedef, "rw")) {
+                    out.seek(konum);
+                    byte[] t = new byte[65536];
+                    int n;
+                    while ((n = in.read(t)) != -1) {
+                        if (iptal || sorun.get() != null) return;
+                        out.write(t, 0, n);
+                        konum += n;
+                        inen.addAndGet(n);
+                    }
+                } finally {
+                    bag.disconnect();
+                }
+                if (son < 0 || konum > son) return;
+                throw new IOException("Bağlantı erken kapandı");
+            } catch (IOException e) {
+                if (++hata >= 5) throw e;
+                if (son < 0) { // aralık desteği yok: baştan
+                    inen.addAndGet(-konum);
+                    konum = 0;
+                }
+                Thread.sleep(1000L * hata);
+            }
         }
     }
 
