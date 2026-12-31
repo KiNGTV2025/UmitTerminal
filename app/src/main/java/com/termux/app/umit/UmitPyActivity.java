@@ -56,11 +56,11 @@ public class UmitPyActivity extends AppCompatActivity {
         if (uri != null) {
             hazirla(uri);
         } else {
-            Intent sec = new Intent(Intent.ACTION_GET_CONTENT);
+            Intent sec = new Intent(Intent.ACTION_OPEN_DOCUMENT);
             sec.addCategory(Intent.CATEGORY_OPENABLE);
             sec.setType("*/*");
             try {
-                startActivityForResult(Intent.createChooser(sec, "Python dosyasını seçin"), DOSYA_SEC);
+                startActivityForResult(sec, DOSYA_SEC);
             } catch (Exception e) {
                 hata("Bu cihazda dosya seçici yok. Terminalde: python dosya.py");
             }
@@ -99,7 +99,7 @@ public class UmitPyActivity extends AppCompatActivity {
                     try {
                         calistir(yerel != null ? yerel : kopyala(uri, ad));
                     } catch (Exception e) {
-                        hata(String.valueOf(e.getMessage()));
+                        hata("Dosya okunamadı. Silinmiş veya taşınmış olabilir; klasöründen yeniden seçin.\n" + e.getMessage());
                     }
                 })
                 .setNegativeButton(android.R.string.cancel, (d, w) -> finish())

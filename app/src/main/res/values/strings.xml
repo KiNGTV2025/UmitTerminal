@@ -12,7 +12,7 @@
     ]>
 
 <resources>
-    <string name="umit_py_ac">▶ PY Aç</string>
+    <string name="umit_py_ac">PY Aç</string>
     <string name="umit_menu">Menü</string>
 
     <string name="umit_py_calistir">PY Çalıştır</string>
