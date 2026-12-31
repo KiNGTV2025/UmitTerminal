@@ -1,6 +1,14 @@
 package com.termux.app.umit;
 
 import android.content.Context;
+import android.graphics.Color;
+import android.graphics.Typeface;
+import android.text.SpannableString;
+import android.text.style.ForegroundColorSpan;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.ArrayAdapter;
+import android.widget.TextView;
 import android.text.InputType;
 import android.widget.EditText;
 import android.widget.Toast;
@@ -29,19 +37,41 @@ public final class UmitGorunum {
 
     /** ad, arka plan, yazı, imleç */
     private static final String[][] TEMALAR = {
-        {"Ümit altın (varsayılan)"},
+        {"Ümit yeşil cam (varsayılan)"},
         {"Dracula", "#282a36", "#f8f8f2", "#ff79c6"},
         {"Nord", "#2e3440", "#d8dee9", "#88c0d0"},
         {"Matrix", "#000000", "#33ff66", "#33ff66"},
         {"Gruvbox", "#282828", "#ebdbb2", "#fe8019"},
         {"Solarized koyu", "#002b36", "#93a1a1", "#b58900"},
-        {"Açık", "#fafafa", "#202020", "#1565c0"}
+        {"Açık", "#fafafa", "#202020", "#1565c0"},
+        {"Gece Mavisi", "#0b1021", "#c8d3f5", "#82aaff"},
+        {"Zümrüt", "#03140d", "#c9f7dc", "#2ecc71"},
+        {"Yakut", "#160508", "#ffd9de", "#ff3b5c"},
+        {"Safir", "#04101f", "#d6e9ff", "#3d9bff"},
+        {"Ametist", "#120a1f", "#e6dbff", "#b388ff"},
+        {"Okyanus", "#011627", "#d6deeb", "#7fdbca"},
+        {"Tokyo Night", "#1a1b26", "#c0caf5", "#7aa2f7"},
+        {"Catppuccin", "#1e1e2e", "#cdd6f4", "#f5c2e7"},
+        {"One Dark", "#282c34", "#abb2bf", "#61afef"},
+        {"Monokai", "#272822", "#f8f8f2", "#a6e22e"},
+        {"Synthwave", "#241b2f", "#f4eeff", "#ff7edb"},
+        {"Cyberpunk", "#0d0221", "#00f0ff", "#ff2a6d"},
+        {"Rose Pine", "#191724", "#e0def4", "#ebbcba"},
+        {"Everforest", "#2d353b", "#d3c6aa", "#a7c080"},
+        {"Kanagawa", "#1f1f28", "#dcd7ba", "#7e9cd8"},
+        {"Ayu", "#0f1419", "#e6e1cf", "#ffb454"},
+        {"GitHub Koyu", "#0d1117", "#c9d1d9", "#58a6ff"},
+        {"Kehribar CRT", "#0a0600", "#ffb000", "#ffcc33"},
+        {"Buz", "#eef6fb", "#17324d", "#0288d1"},
+        {"Krem", "#fbf1d3", "#3c3836", "#af3a03"}
     };
 
     private static final String[][] TUSLAR = {
         {"Varsayılan (iki satır)", null},
         {"Tek satır", "[['ESC','TAB','CTRL','ALT','-','/','LEFT','DOWN','UP','RIGHT']]"},
         {"Kodlama", "[['ESC','/','-','_','=','|','HOME','UP','END','PGUP'],['TAB','CTRL','ALT','{','}','(','LEFT','DOWN','RIGHT','PGDN']]"},
+        {"Python", "[['TAB',':','(',')','[',']','_','=','#','PGUP'],['ESC','CTRL','ALT','\\\"','{','}','LEFT','DOWN','UP','RIGHT']]"},
+        {"Oklar büyük", "[['ESC','TAB','UP','CTRL','ALT'],['KEYBOARD','LEFT','DOWN','RIGHT','PASTE']]"},
         {"Kendim yazacağım", ""}
     };
 
@@ -50,7 +80,7 @@ public final class UmitGorunum {
     static void goster(TermuxActivity activity) {
         new AlertDialog.Builder(activity)
             .setTitle("Görünüm")
-            .setItems(new String[]{"Tema", "Yazı tipi", "Tuş satırı"}, (d, i) -> {
+            .setItems(new String[]{"Tema", "Yazı tipi", "Klavye üstü tuşlar (ESC, CTRL…)"}, (d, i) -> {
                 if (i == 0) tema(activity);
                 else if (i == 1) yaziTipi(activity);
                 else tuslar(activity);
@@ -60,8 +90,14 @@ public final class UmitGorunum {
     }
 
     private static void tema(TermuxActivity activity) {
-        String[] adlar = new String[TEMALAR.length];
-        for (int i = 0; i < adlar.length; i++) adlar[i] = TEMALAR[i][0];
+        CharSequence[] adlar = new CharSequence[TEMALAR.length];
+        for (int i = 0; i < adlar.length; i++) {
+            String[] t = TEMALAR[i];
+            SpannableString s = new SpannableString("●●●  " + t[0]);
+            for (int k = 0; k < 3; k++)
+                s.setSpan(new ForegroundColorSpan(Color.parseColor(t.length == 1 ? "#45E06A" : t[k + 1])), k, k + 1, 0);
+            adlar[i] = s;
+        }
         new AlertDialog.Builder(activity).setTitle("Tema").setItems(adlar, (d, i) -> {
             File f = TermuxConstants.TERMUX_COLOR_PROPERTIES_FILE;
             String[] t = TEMALAR[i];
@@ -81,15 +117,45 @@ public final class UmitGorunum {
 
     private static void yaziTipi(TermuxActivity activity) {
         List<File> liste = new ArrayList<>();
+        try {
+            File klasor = new File(activity.getFilesDir(), "fontlar");
+            if (!klasor.isDirectory() && !klasor.mkdirs()) throw new IOException("Klasör oluşturulamadı");
+            for (String ad : activity.getAssets().list("fontlar")) {
+                if (!ad.endsWith(".ttf")) continue;
+                File f = new File(klasor, ad);
+                try (InputStream in = activity.getAssets().open("fontlar/" + ad);
+                     OutputStream out = new FileOutputStream(f)) {
+                    byte[] t = new byte[8192];
+                    int n;
+                    while ((n = in.read(t)) != -1) out.write(t, 0, n);
+                }
+                liste.add(f);
+            }
+        } catch (IOException e) {
+            hata(activity, e);
+        }
         File[] sistem = new File("/system/fonts").listFiles();
         if (sistem != null)
             for (File f : sistem)
                 if (f.getName().toLowerCase(Locale.ROOT).contains("mono")) liste.add(f);
         String[] adlar = new String[liste.size() + 1];
         adlar[0] = "Varsayılan";
-        for (int i = 0; i < liste.size(); i++) adlar[i + 1] = liste.get(i).getName();
+        for (int i = 0; i < liste.size(); i++) adlar[i + 1] = liste.get(i).getName().replace(".ttf", "").replace('-', ' ');
+        ArrayAdapter<String> ornekli = new ArrayAdapter<String>(activity, android.R.layout.simple_list_item_1, adlar) {
+            @Override
+            public View getView(int i, View eski, ViewGroup ust) {
+                TextView v = (TextView) super.getView(i, eski, ust);
+                Typeface tip = Typeface.MONOSPACE;
+                try {
+                    if (i > 0) tip = Typeface.createFromFile(liste.get(i - 1));
+                } catch (RuntimeException ignored) { }
+                v.setTypeface(tip);
+                v.setTextColor(Color.parseColor("#8CFFA6"));
+                return v;
+            }
+        };
         new AlertDialog.Builder(activity).setTitle("Yazı tipi (kendi .ttf dosyanız: Dosyalar > basılı tut)")
-            .setItems(adlar, (d, i) -> {
+            .setAdapter(ornekli, (d, i) -> {
                 try {
                     yaziTipiYap(i == 0 ? null : liste.get(i - 1));
                     uygula(activity);
@@ -113,7 +179,7 @@ public final class UmitGorunum {
     private static void tuslar(TermuxActivity activity) {
         String[] adlar = new String[TUSLAR.length];
         for (int i = 0; i < adlar.length; i++) adlar[i] = TUSLAR[i][0];
-        new AlertDialog.Builder(activity).setTitle("Tuş satırı").setItems(adlar, (d, i) -> {
+        new AlertDialog.Builder(activity).setTitle("Klavye üstü tuşlar (ESC, CTRL…)").setItems(adlar, (d, i) -> {
             if (!"".equals(TUSLAR[i][1])) {
                 tusYaz(activity, TUSLAR[i][1]);
                 return;

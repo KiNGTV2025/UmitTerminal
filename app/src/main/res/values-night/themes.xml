@@ -35,7 +35,7 @@
         <!-- Extra keys colors. -->
         <item name="extraKeysButtonTextColor">@color/umit_krem</item>
         <item name="extraKeysButtonActiveTextColor">@color/umit_altin_acik</item>
-        <item name="extraKeysButtonBackgroundColor">@color/black</item>
+        <item name="extraKeysButtonBackgroundColor">@android:color/transparent</item>
         <item name="extraKeysButtonActiveBackgroundColor">@color/umit_altin_koyu</item>
     </style>
 

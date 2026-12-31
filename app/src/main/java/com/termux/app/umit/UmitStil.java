@@ -11,7 +11,7 @@ import com.termux.R;
 /** Ortak görünüm parçaları. */
 final class UmitStil {
 
-    static final int ALTIN = 0xFFF6DC8C;
+    static final int ALTIN = 0xFF8CFFA6;
     static final int KREM = 0xFFEDE6D3;
 
     private UmitStil() {}

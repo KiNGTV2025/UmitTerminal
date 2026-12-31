@@ -16,7 +16,7 @@
         <item name="colorOnPrimary">#171204</item>
 
         <!-- Secondary brand color. -->
-        <item name="colorSecondary">#C9A24B</item>
+        <item name="colorSecondary">#2FB457</item>
         <item name="colorSecondaryVariant">@color/black</item>
         <item name="colorOnSecondary">@color/white</item>
 
@@ -78,7 +78,7 @@
         <item name="colorOnPrimary">#171204</item>
 
         <!-- Secondary brand color. -->
-        <item name="colorSecondary">#C9A24B</item>
+        <item name="colorSecondary">#2FB457</item>
         <item name="colorSecondaryVariant">@color/black</item>
         <item name="colorOnSecondary">@color/white</item>
 

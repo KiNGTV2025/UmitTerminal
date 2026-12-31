@@ -1,12 +1,15 @@
 package com.termux.app.umit;
 
+import android.Manifest;
 import android.app.Activity;
 import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.database.Cursor;
 import android.net.Uri;
 import android.os.Bundle;
 import android.os.Environment;
 import android.provider.DocumentsContract;
+import android.provider.MediaStore;
 import android.provider.OpenableColumns;
 import android.widget.Toast;
 
@@ -30,6 +33,7 @@ import java.util.Locale;
 public class UmitPyActivity extends AppCompatActivity {
 
     private static final int DOSYA_SEC = 1;
+    private static final int IZIN = 2;
 
     /** $1 dosya yoludur; yol komut metnine gömülmez. */
     private static final String CALISTIR =
@@ -56,6 +60,21 @@ public class UmitPyActivity extends AppCompatActivity {
         if (uri != null) {
             hazirla(uri);
         } else {
+            if (checkSelfPermission(Manifest.permission.READ_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED)
+                dosyaSec();
+            else
+                requestPermissions(new String[]{Manifest.permission.READ_EXTERNAL_STORAGE,
+                    Manifest.permission.WRITE_EXTERNAL_STORAGE}, IZIN);
+        }
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int kod, String[] izinler, int[] sonuc) {
+        super.onRequestPermissionsResult(kod, izinler, sonuc);
+        if (kod == IZIN) dosyaSec(); // reddedilirse de seçici denenir
+    }
+
+    private void dosyaSec() {
             Intent sec = new Intent(Intent.ACTION_OPEN_DOCUMENT);
             sec.addCategory(Intent.CATEGORY_OPENABLE);
             sec.setType("*/*");
@@ -64,7 +83,6 @@ public class UmitPyActivity extends AppCompatActivity {
             } catch (Exception e) {
                 hata("Bu cihazda dosya seçici yok. Terminalde: python dosya.py");
             }
-        }
     }
 
     @Override
@@ -99,7 +117,7 @@ public class UmitPyActivity extends AppCompatActivity {
                     try {
                         calistir(yerel != null ? yerel : kopyala(uri, ad));
                     } catch (Exception e) {
-                        hata("Dosya okunamadı. Silinmiş veya taşınmış olabilir; klasöründen yeniden seçin.\n" + e.getMessage());
+                        hata("Dosya okunamadı. Silinmiş veya taşınmış olabilir; klasöründen yeniden seçin.\n" + e.getMessage() + "\nKaynak: " + uri.getAuthority());
                     }
                 })
                 .setNegativeButton(android.R.string.cancel, (d, w) -> finish())
@@ -118,12 +136,38 @@ public class UmitPyActivity extends AppCompatActivity {
         } else if ("com.android.externalstorage.documents".equals(uri.getAuthority())
             && DocumentsContract.isDocumentUri(this, uri)) {
             String[] parca = DocumentsContract.getDocumentId(uri).split(":", 2);
-            if (parca.length == 2 && "primary".equals(parca[0]))
-                yol = new File(Environment.getExternalStorageDirectory(), parca[1]).getPath();
+            if (parca.length == 2)
+                yol = new File("primary".equals(parca[0]) ? Environment.getExternalStorageDirectory()
+                    : new File("/storage", parca[0]), parca[1]).getPath();
+        } else {
+            yol = kayitliYol(uri);
         }
         if (yol == null) return null;
         File dosya = new File(yol);
         return dosya.isFile() && dosya.canRead() ? dosya : null;
+    }
+
+    /** İndirilenler ve medya seçicilerinin verdiği adresten dosya yolunu bulmayı dener. */
+    private String kayitliYol(Uri uri) {
+        try {
+            if (DocumentsContract.isDocumentUri(this, uri)) {
+                String id = DocumentsContract.getDocumentId(uri);
+                if (id.startsWith("raw:")) return id.substring(4);
+                int ayrac = id.indexOf(':');
+                String no = id.substring(ayrac + 1);
+                if (no.matches("\\d+"))
+                    return veriSutunu(MediaStore.Files.getContentUri("external"), "_id=" + no);
+            }
+            return veriSutunu(uri, null);
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    private String veriSutunu(Uri uri, String kosul) {
+        try (Cursor c = getContentResolver().query(uri, new String[]{"_data"}, kosul, null, null)) {
+            return c != null && c.moveToFirst() ? c.getString(0) : null;
+        }
     }
 
     private String gorunenAd(Uri uri) {
