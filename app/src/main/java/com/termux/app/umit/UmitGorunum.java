@@ -112,31 +112,126 @@ public final class UmitGorunum {
             );
     }
 
+    /** İki sütunlu, 3 boyutlu tema kartları. Her kart kendi renkleriyle önizlenir. */
     private static void tema(TermuxActivity activity) {
-        CharSequence[] adlar = new CharSequence[TEMALAR.length];
-        for (int i = 0; i < adlar.length; i++) {
-            String[] t = TEMALAR[i];
-            SpannableString s = new SpannableString("●●●  " + UmitDil.c(t[0]));
-            for (int k = 0; k < 3; k++)
-                s.setSpan(new ForegroundColorSpan(Color.parseColor(t.length == 1 ? "#45E06A" : t[k + 1])), k, k + 1, 0);
-            adlar[i] = s;
-        }
-        UmitTema.goster(new AlertDialog.Builder(activity).setTitle("Tema").setItems(adlar, (d, i) -> {
-            File f = TermuxConstants.TERMUX_COLOR_PROPERTIES_FILE;
-            String[] t = TEMALAR[i];
-            try {
-                yedekle(f);
-                if (t.length == 1) {
-                    if (f.exists() && !f.delete()) throw new IOException(UmitDil.c("Silinemedi"));
-                } else {
-                    yaz(f, "background=" + t[1] + "\nforeground=" + t[2] + "\ncursor=" + t[3]
-                        + "\ncolor2=" + t[3] + "\ncolor10=" + t[3] + "\n");
-                }
-                uygula(activity);
-            } catch (IOException e) {
-                hata(activity, e);
+        android.widget.FrameLayout alan = new android.widget.FrameLayout(activity);
+        AlertDialog pencere = UmitTema.goster(new AlertDialog.Builder(activity)
+            .setTitle("Tema").setView(alan).setNegativeButton("Kapat", null));
+
+        // Kartlar pencere boyandıktan sonra eklenir; kendi renkleri ezilmesin
+        android.widget.LinearLayout liste = new android.widget.LinearLayout(activity);
+        liste.setOrientation(android.widget.LinearLayout.VERTICAL);
+        int bosluk = UmitStil.dp(activity, 5);
+        liste.setPadding(bosluk * 3, bosluk * 2, bosluk * 3, bosluk * 2);
+        String secili = seciliTema();
+        android.widget.LinearLayout satir = null;
+        for (int i = 0; i < TEMALAR.length; i++) {
+            if (i % 2 == 0) {
+                satir = new android.widget.LinearLayout(activity);
+                liste.addView(satir);
             }
-        }));
+            String[] t = TEMALAR[i];
+            boolean bu = t.length == 1 ? secili == null : (t[1] + t[2] + t[3]).equalsIgnoreCase(secili);
+            android.widget.LinearLayout.LayoutParams lp =
+                new android.widget.LinearLayout.LayoutParams(0, UmitStil.dp(activity, 92), 1);
+            lp.setMargins(bosluk, bosluk, bosluk, bosluk);
+            satir.addView(temaKarti(activity, t, bu, v -> {
+                pencere.dismiss();
+                temaUygula(activity, t);
+            }), lp);
+        }
+        if (TEMALAR.length % 2 != 0)
+            satir.addView(new View(activity), new android.widget.LinearLayout.LayoutParams(0, 1, 1));
+        android.widget.ScrollView kaydir = new android.widget.ScrollView(activity);
+        kaydir.addView(liste);
+        alan.addView(kaydir);
+    }
+
+    /** Kayıtlı arka plan, yazı ve imleç renkleri; tema seçilmemişse null. */
+    private static String seciliTema() {
+        File f = TermuxConstants.TERMUX_COLOR_PROPERTIES_FILE;
+        if (!f.isFile()) return null;
+        java.util.Properties p = new java.util.Properties();
+        try (InputStream in = new FileInputStream(f)) {
+            p.load(in);
+        } catch (IOException e) {
+            return null;
+        }
+        return p.getProperty("background", "") + p.getProperty("foreground", "") + p.getProperty("cursor", "");
+    }
+
+    private static View temaKarti(Context c, String[] t, boolean secili, View.OnClickListener tikla) {
+        int zemin = Color.parseColor(t.length == 1 ? "#08160D" : t[1]);
+        int yazi = Color.parseColor(t.length == 1 ? "#EDE6D3" : t[2]);
+        int vurgu = Color.parseColor(t.length == 1 ? "#45E06A" : t[3]);
+
+        android.widget.LinearLayout kart = new android.widget.LinearLayout(c);
+        kart.setOrientation(android.widget.LinearLayout.VERTICAL);
+        kart.setGravity(android.view.Gravity.CENTER_VERTICAL);
+        android.graphics.drawable.StateListDrawable d = new android.graphics.drawable.StateListDrawable();
+        d.addState(new int[]{android.R.attr.state_pressed}, kartYuzu(c, zemin, vurgu, secili, true));
+        d.addState(new int[]{android.R.attr.state_focused}, kartYuzu(c, zemin, vurgu, true, false)); // TV kumandası
+        d.addState(new int[]{}, kartYuzu(c, zemin, vurgu, secili, false));
+        kart.setBackground(d);
+        kart.setPadding(UmitStil.dp(c, 12), UmitStil.dp(c, 8), UmitStil.dp(c, 10), UmitStil.dp(c, 14));
+        kart.setClickable(true);
+        kart.setFocusable(true);
+        kart.setOnClickListener(tikla);
+
+        TextView ornek = new TextView(c);
+        SpannableString s = new SpannableString("●  >_ Aa");
+        s.setSpan(new ForegroundColorSpan(vurgu), 0, 5, 0);
+        ornek.setText(s);
+        ornek.setTextColor(yazi);
+        ornek.setTextSize(13);
+        ornek.setTypeface(Typeface.MONOSPACE, Typeface.BOLD);
+        kart.addView(ornek);
+
+        TextView ad = new TextView(c);
+        ad.setText((secili ? "✓ " : "") + UmitDil.c(t[0]));
+        ad.setTextColor(yazi);
+        ad.setTextSize(14);
+        ad.setTypeface(Typeface.DEFAULT_BOLD);
+        ad.setMaxLines(2);
+        ad.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        ad.setPadding(0, UmitStil.dp(c, 6), 0, 0);
+        kart.addView(ad);
+        return kart;
+    }
+
+    /** Altta koyu yan yüz, üstte geçişli parlak yüz; basılınca içeri iner. */
+    private static android.graphics.drawable.Drawable kartYuzu(Context c, int zemin, int vurgu,
+                                                              boolean secili, boolean basili) {
+        android.graphics.drawable.GradientDrawable yan = new android.graphics.drawable.GradientDrawable();
+        yan.setColor(UmitTema.karistir(vurgu, Color.BLACK, 0.55f));
+        yan.setCornerRadius(UmitStil.dp(c, 18));
+        android.graphics.drawable.GradientDrawable yuz = new android.graphics.drawable.GradientDrawable(
+            android.graphics.drawable.GradientDrawable.Orientation.TL_BR,
+            new int[]{UmitTema.karistir(zemin, vurgu, 0.28f), zemin});
+        yuz.setCornerRadius(UmitStil.dp(c, 18));
+        yuz.setStroke(UmitStil.dp(c, secili ? 3 : 1), secili ? vurgu : UmitTema.karistir(zemin, vurgu, 0.55f));
+        android.graphics.drawable.LayerDrawable l =
+            new android.graphics.drawable.LayerDrawable(new android.graphics.drawable.Drawable[]{yan, yuz});
+        int in = UmitStil.dp(c, basili ? 4 : 0);
+        l.setLayerInset(0, 0, in, 0, 0);
+        l.setLayerInset(1, 0, in, 0, UmitStil.dp(c, 5) - in);
+        return l;
+    }
+
+    private static void temaUygula(TermuxActivity activity, String[] t) {
+        File f = TermuxConstants.TERMUX_COLOR_PROPERTIES_FILE;
+        try {
+            yedekle(f);
+            if (t.length == 1) {
+                if (f.exists() && !f.delete()) throw new IOException(UmitDil.c("Silinemedi"));
+            } else {
+                yaz(f, "background=" + t[1] + "\nforeground=" + t[2] + "\ncursor=" + t[3]
+                    + "\ncolor2=" + t[3] + "\ncolor10=" + t[3] + "\n");
+            }
+            uygula(activity);
+        } catch (IOException e) {
+            hata(activity, e);
+        }
     }
 
     private static void yaziTipi(TermuxActivity activity) {
