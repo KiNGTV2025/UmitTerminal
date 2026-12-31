@@ -191,6 +191,8 @@ public class UmitGuncelleme extends AppCompatActivity {
     protected void onResume() {
         super.onResume();
         gorunur = true;
+        // Onay penceresinden dönüldü: vazgeçildiyse bu kısa sürede hata sonucu gelir
+        if (onayAcildi) beklemeSaati.postDelayed(bekleGoster, 600);
         if (izinBekliyor && izinVar()) basla(); // ayarlardan izinle dönüldü
     }
 
@@ -198,6 +200,7 @@ public class UmitGuncelleme extends AppCompatActivity {
     protected void onPause() {
         super.onPause();
         gorunur = false;
+        beklemeSaati.removeCallbacks(bekleGoster);
     }
 
     @Override
@@ -205,6 +208,8 @@ public class UmitGuncelleme extends AppCompatActivity {
         super.onDestroy();
         if (adres == null) return;
         iptal = true;
+        beklemeSaati.removeCallbacks(bekleGoster);
+        beklemeSaati.removeCallbacks(bekleKaldir);
         unregisterReceiver(sonuc);
         if (isFinishing()) oturumBirak();
     }
@@ -548,13 +553,67 @@ public class UmitGuncelleme extends AppCompatActivity {
         if (onay == null) return;
         try {
             startActivity(onay);
+            onayAcildi = true;
         } catch (Exception e) {
             hata(UmitDil.c("Kurulum ekranı açılamadı:") + " " + e.getMessage());
         }
     }
 
+    private boolean onayAcildi;
+    private final Handler beklemeSaati = new Handler(Looper.getMainLooper());
+    private View bekleme;
+    private final Runnable bekleGoster = this::beklemeEkrani;
+    private final Runnable bekleKaldir = () -> {
+        if (bekleme == null) return;
+        android.view.ViewGroup icerik = findViewById(android.R.id.content);
+        bekleme.findViewWithTag("yazi").clearAnimation();
+        icerik.removeView(bekleme);
+        bekleme = null;
+        icerik.getChildAt(0).setVisibility(View.VISIBLE);
+        getWindow().setLayout(Math.min(UmitStil.dp(this, 360),
+            getResources().getDisplayMetrics().widthPixels * 92 / 100), -2);
+    };
+
+    /** "Yükle"den sonra düğmeler gizlenir, ekrana doğru büyüyen bekleme yazısı gösterilir. */
+    private void beklemeEkrani() {
+        if (bekleme != null || isFinishing()) return;
+        android.view.ViewGroup icerik = findViewById(android.R.id.content);
+        icerik.getChildAt(0).setVisibility(View.GONE);
+        android.widget.FrameLayout alan = new android.widget.FrameLayout(this);
+        TextView t = new TextView(this);
+        t.setTag("yazi");
+        t.setText(UmitDil.c("Uygulama yeniden başlatılıyor") + "\n" + UmitDil.c("Bekleyin…"));
+        t.setTextSize(20);
+        t.setTypeface(Typeface.DEFAULT_BOLD);
+        t.setTextColor(UmitTema.vurgu());
+        t.setGravity(Gravity.CENTER);
+        t.setShadowLayer(18, 0, 6, UmitTema.saydam(UmitTema.vurgu(), 0x80));
+        alan.addView(t, new android.widget.FrameLayout.LayoutParams(-1, -2, Gravity.CENTER));
+        icerik.addView(alan, new android.view.ViewGroup.LayoutParams(-1, UmitStil.dp(this, 320)));
+        bekleme = alan;
+        getWindow().setLayout(getResources().getDisplayMetrics().widthPixels * 96 / 100, -2);
+
+        android.view.animation.ScaleAnimation buyu = new android.view.animation.ScaleAnimation(
+            0.4f, 1.3f, 0.4f, 1.3f, android.view.animation.Animation.RELATIVE_TO_SELF, 0.5f,
+            android.view.animation.Animation.RELATIVE_TO_SELF, 0.5f);
+        android.view.animation.AlphaAnimation belir = new android.view.animation.AlphaAnimation(0.2f, 1f);
+        android.view.animation.AnimationSet hareket = new android.view.animation.AnimationSet(true);
+        for (android.view.animation.Animation a : new android.view.animation.Animation[]{buyu, belir}) {
+            a.setDuration(1400);
+            a.setRepeatCount(android.view.animation.Animation.INFINITE);
+            hareket.addAnimation(a);
+        }
+        t.startAnimation(hareket);
+        // Sistem hiç sonuç bildirmezse ekran burada kilitli kalmasın
+        beklemeSaati.postDelayed(bekleKaldir, 60000);
+    }
+
     private void hata(String mesaj) {
         calisiyor = false;
+        onayAcildi = false;
+        beklemeSaati.removeCallbacks(bekleGoster);
+        beklemeSaati.removeCallbacks(bekleKaldir);
+        bekleKaldir.run();
         durum.setText(mesaj + "\n" + UmitDil.c("Olmazsa tarayıcıdan indirip elle kurun."));
         eylemGoster("Tekrar dene", this::basla);
         tarayici.setVisibility(View.VISIBLE);
