@@ -97,10 +97,66 @@ public final class UmitTema {
         return dalga(c, sekil(c, karistir(zemin(), vurgu(), 0.09f), saydam(vurgu(), 0x40), 16));
     }
 
-    public static Drawable ustCubuk(Context c) {
-        int d = UmitStil.dp(c, 4), y = UmitStil.dp(c, 6);
-        return new InsetDrawable(sekil(c, saydam(vurgu(), 0x18), saydam(vurgu(), 0x40), 22), y, d, y, d);
+    /** Kabarık kart: altta yan yüz, üstte parlak kenar; basılınca içeri iner. */
+    static Drawable kart3b(Context c) {
+        android.graphics.drawable.StateListDrawable d = new android.graphics.drawable.StateListDrawable();
+        d.addState(new int[]{android.R.attr.state_pressed}, kabartma(c, true));
+        d.addState(new int[]{android.R.attr.state_focused}, kabartma(c, true)); // TV kumandası
+        d.addState(new int[]{}, kabartma(c, false));
+        return d;
     }
+
+    private static Drawable kabartma(Context c, boolean basili) {
+        GradientDrawable yan = sekil(c, karistir(zemin(), 0xFF000000, 0.55f), saydam(0xFF000000, 0x66), 20);
+        GradientDrawable kenar = sekil(c, karistir(zemin(), vurgu(), 0.45f), 0, 19);
+        GradientDrawable yuz = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
+            new int[]{karistir(zemin(), vurgu(), basili ? 0.30f : 0.20f), karistir(zemin(), vurgu(), 0.06f)});
+        yuz.setCornerRadius(UmitStil.dp(c, 18));
+        LayerDrawable l = new LayerDrawable(new Drawable[]{yan, kenar, yuz});
+        int in = UmitStil.dp(c, basili ? 4 : 0), alt = UmitStil.dp(c, 6) - in, p = UmitStil.dp(c, 1);
+        l.setLayerInset(1, p, p + in, p, alt);
+        l.setLayerInset(2, p, p * 3 + in, p, alt);
+        return l;
+    }
+
+    /** Krom panel: koyu taban, parlak üst kenar, geçişli yüz. */
+    public static Drawable ustCubuk(Context c) {
+        GradientDrawable taban = sekil(c, karistir(zemin(), 0xFF000000, 0.65f), saydam(0xFF000000, 0x80), 31);
+        GradientDrawable kenar = sekil(c, karistir(vurgu(), 0xFFFFFFFF, 0.45f), 0, 30);
+        GradientDrawable yuz = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
+            new int[]{karistir(zemin(), vurgu(), 0.34f), karistir(zemin(), vurgu(), 0.07f)});
+        yuz.setCornerRadius(UmitStil.dp(c, 29));
+        LayerDrawable l = new LayerDrawable(new Drawable[]{taban, kenar, yuz});
+        int y = UmitStil.dp(c, 4), ust = UmitStil.dp(c, 3), alt = UmitStil.dp(c, 9), ic = UmitStil.dp(c, 1);
+        l.setLayerInset(0, y, ust + ic * 4, y, UmitStil.dp(c, 3));
+        l.setLayerInset(1, y, ust, y, alt);
+        l.setLayerInset(2, y + ic, ust + ic * 2, y + ic, alt);
+        return l;
+    }
+
+    /** Üst çubuk düğmesi: açık renkli kabarık yüz; basılınca ya da kumandayla seçilince iner. */
+    public static Drawable dugme3b(Context c) {
+        android.graphics.drawable.StateListDrawable d = new android.graphics.drawable.StateListDrawable();
+        d.addState(new int[]{android.R.attr.state_pressed}, dugmeKatman(c, true));
+        d.addState(new int[]{android.R.attr.state_focused}, dugmeKatman(c, true));
+        d.addState(new int[]{}, dugmeKatman(c, false));
+        return d;
+    }
+
+    private static Drawable dugmeKatman(Context c, boolean basili) {
+        GradientDrawable yan = sekil(c, karistir(vurgu(), 0xFF000000, 0.55f), saydam(0xFF000000, 0x66), 19);
+        GradientDrawable yuz = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
+            new int[]{karistir(vurgu(), 0xFFFFFFFF, 0.80f), karistir(vurgu(), 0xFFFFFFFF, basili ? 0.05f : 0.25f)});
+        yuz.setCornerRadius(UmitStil.dp(c, 19));
+        LayerDrawable l = new LayerDrawable(new Drawable[]{yan, yuz});
+        int in = UmitStil.dp(c, basili ? 3 : 0);
+        l.setLayerInset(0, 0, in, 0, 0);
+        l.setLayerInset(1, 0, in, 0, UmitStil.dp(c, 4) - in);
+        return l;
+    }
+
+    /** Açık düğme yüzü üzerinde okunan koyu yazı rengi. */
+    public static int dugmeYazi() { return karistir(vurgu(), 0xFF000000, 0.80f); }
 
     public static Drawable altCubuk(Context c) {
         // Koyu panel, üstte parlak çizgi

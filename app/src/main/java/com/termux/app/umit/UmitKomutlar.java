@@ -1,6 +1,9 @@
 package com.termux.app.umit;
 
 import android.content.Intent;
+import android.view.Gravity;
+import android.graphics.drawable.GradientDrawable;
+import android.graphics.Typeface;
 import android.text.SpannableString;
 import android.text.Spanned;
 import android.text.style.ForegroundColorSpan;
@@ -15,16 +18,23 @@ import androidx.appcompat.app.AlertDialog;
 import com.google.android.material.bottomsheet.BottomSheetBehavior;
 import com.google.android.material.bottomsheet.BottomSheetDialog;
 import com.termux.app.TermuxActivity;
+import com.termux.R;
 import com.termux.terminal.TerminalSession;
 
 /** Kategoriden komut seçilir; komut terminale yazılır, Enter'a kullanıcı basar. */
 public final class UmitKomutlar {
 
+    /** Terminale yazılmaz, güncelleme denetimini başlatır. */
+    private static final String GUNCELLE = "Güncellemeyi denetle";
+
     private static final String[] KATEGORILER = {"Kurulum", "Paketler", "Dosyalar", "Python", "Git ve ağ", "Sistem"};
 
     private static final String[] MERKEZ = {"Favoriler", "Dosyalar", "Görünüm",
         "Kurulum", "Paketler", "Komutlar", "Python", "Git ve ağ", "Sistem"};
-    private static final String[] SIMGELER = {"⭐", "📁", "🎨", "📦", "🧩", "⌨️", "🐍", "🌐", "⚙️"};
+    private static final int[] SIMGELER = {
+        R.drawable.ic_merkez_favori, R.drawable.ic_merkez_dosya, R.drawable.ic_merkez_gorunum,
+        R.drawable.ic_merkez_kurulum, R.drawable.ic_merkez_paket, R.drawable.ic_merkez_komut,
+        R.drawable.ic_merkez_python, R.drawable.ic_merkez_git, R.drawable.ic_merkez_sistem};
 
     private static final String[][][] KOMUTLAR = {
         {
@@ -73,6 +83,7 @@ public final class UmitKomutlar {
             {"jq . ", "JSON dosyasını düzenli gösterir"}
         },
         {
+            {GUNCELLE, "Yeni sürüm var mı bakar"},
             {"tmux", "Kapanmayan oturum açar"},
             {"top", "Çalışan işlemleri gösterir"},
             {"df -h", "Boş alanı gösterir"},
@@ -89,6 +100,16 @@ public final class UmitKomutlar {
         kok.setBackground(UmitTema.sayfa(activity));
         int b = UmitStil.dp(activity, 12);
         kok.setPadding(b, b, b, b * 2);
+
+        // Tutma çizgisi
+        View tutamac = new View(activity);
+        GradientDrawable cizgi = new GradientDrawable();
+        cizgi.setColor(UmitTema.saydam(UmitTema.vurgu(), 0x88));
+        cizgi.setCornerRadius(UmitStil.dp(activity, 3));
+        tutamac.setBackground(cizgi);
+        LinearLayout.LayoutParams orta = new LinearLayout.LayoutParams(UmitStil.dp(activity, 44), UmitStil.dp(activity, 5));
+        orta.gravity = Gravity.CENTER_HORIZONTAL;
+        kok.addView(tutamac, orta);
         kok.addView(UmitStil.baslik(activity, "Merkez"));
 
         LinearLayout satir = null;
@@ -98,7 +119,13 @@ public final class UmitKomutlar {
                 kok.addView(satir);
             }
             final int sira = i;
-            TextView kart = UmitStil.kart(activity, SIMGELER[i] + "\n" + MERKEZ[i]);
+            TextView kart = UmitStil.kart(activity, MERKEZ[i]);
+            kart.setBackground(UmitTema.kart3b(activity));
+            kart.setCompoundDrawablesWithIntrinsicBounds(0, SIMGELER[i], 0, 0);
+            kart.setCompoundDrawablePadding(UmitStil.dp(activity, 6));
+            kart.setTypeface(Typeface.DEFAULT_BOLD);
+            kart.setPadding(0, UmitStil.dp(activity, 14), 0, UmitStil.dp(activity, 12));
+            kart.setGravity(Gravity.CENTER_HORIZONTAL);
             kart.setOnClickListener(v -> {
                 sayfa.dismiss();
                 if (sira == 0) UmitFavoriler.goster(activity);
@@ -106,7 +133,7 @@ public final class UmitKomutlar {
                 else if (sira == 2) UmitGorunum.goster(activity);
                 else kategori(activity, sira - 3);
             });
-            LinearLayout.LayoutParams yer = new LinearLayout.LayoutParams(0, UmitStil.dp(activity, 92), 1);
+            LinearLayout.LayoutParams yer = new LinearLayout.LayoutParams(0, UmitStil.dp(activity, 104), 1);
             yer.setMargins(b / 2, b / 2, b / 2, b / 2);
             satir.addView(kart, yer);
         }
@@ -133,6 +160,10 @@ public final class UmitKomutlar {
         AlertDialog pencere = new AlertDialog.Builder(activity)
             .setTitle(KATEGORILER[k])
             .setItems(satirlar, (d, i) -> {
+                if (GUNCELLE.equals(liste[i][0])) {
+                    UmitGuncelleme.denetle(activity, true);
+                    return;
+                }
                 TerminalSession oturum = activity.getCurrentSession();
                 if (oturum != null) oturum.write(liste[i][0]);
             })
@@ -142,6 +173,7 @@ public final class UmitKomutlar {
         UmitTema.boya(pencere);
         // Basılı tutunca favorilere ekler
         pencere.getListView().setOnItemLongClickListener((p, v, i, id) -> {
+            if (GUNCELLE.equals(liste[i][0])) return true;
             UmitFavoriler.ekle(activity, liste[i][1], liste[i][0]);
             return true;
         });

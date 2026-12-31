@@ -20,7 +20,7 @@
     <LinearLayout
         android:id="@+id/umit_ust_cubuk"
         android:layout_width="match_parent"
-        android:layout_height="56dp"
+        android:layout_height="66dp"
         android:layout_alignParentTop="true"
         android:background="@drawable/umit_ust"
         android:gravity="center_vertical"
@@ -43,15 +43,17 @@
                 android:layout_width="3dp"
                 android:layout_height="24dp"
                 android:background="#45E06A" />
-            <TextView
+            <com.termux.app.umit.UmitBaslik
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginLeft="12dp"
+                android:paddingRight="3dp"
+                android:paddingBottom="5dp"
+                android:layout_marginLeft="10dp"
                 android:fontFamily="sans-serif-black"
                 android:id="@+id/umit_ad"
                 android:text="ÜMİT"
                 android:textColor="#8CFFA6"
-                android:textSize="20sp" />
+                android:textSize="28sp" />
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"

@@ -958,13 +958,17 @@ public final class TermuxActivity extends AppCompatActivity implements ServiceCo
 
         ust.setBackground(com.termux.app.umit.UmitTema.ustCubuk(this));
         findViewById(R.id.umit_serit).setBackgroundColor(vurgu);
-        ((TextView) findViewById(R.id.umit_ad)).setTextColor(vurgu);
+        ((com.termux.app.umit.UmitBaslik) findViewById(R.id.umit_ad)).renk(vurgu);
+        float dp = getResources().getDisplayMetrics().density;
+        ust.setPadding(Math.round(18 * dp), Math.round(3 * dp), Math.round(12 * dp), Math.round(9 * dp));
         ((TextView) findViewById(R.id.umit_alt_ad)).setTextColor(com.termux.app.umit.UmitTema.soluk());
         for (int id : new int[]{R.id.umit_komutlar, R.id.umit_py_ust}) {
             android.widget.Button b = findViewById(id);
-            b.setBackground(com.termux.app.umit.UmitTema.dugme(this));
-            b.setTextColor(vurgu);
-            b.setCompoundDrawableTintList(ton);
+            b.setBackground(com.termux.app.umit.UmitTema.dugme3b(this));
+            b.setTextColor(com.termux.app.umit.UmitTema.dugmeYazi());
+            b.setCompoundDrawableTintList(android.content.res.ColorStateList.valueOf(com.termux.app.umit.UmitTema.dugmeYazi()));
+            b.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
+            b.setPadding(Math.round(12 * dp), 0, Math.round(12 * dp), Math.round(4 * dp));
         }
         findViewById(R.id.terminal_toolbar_view_pager).setBackground(com.termux.app.umit.UmitTema.altCubuk(this));
         if (mExtraKeysView != null && mTermuxTerminalExtraKeys != null) {
