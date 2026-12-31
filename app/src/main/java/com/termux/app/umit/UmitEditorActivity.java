@@ -67,8 +67,9 @@ public class UmitEditorActivity extends AppCompatActivity {
             }));
 
         metin = new EditText(this);
-        metin.setTextColor(UmitStil.KREM);
-        metin.setBackgroundColor(0xFF000000);
+        UmitTema.ekran(this);
+        metin.setTextColor(UmitTema.yazi());
+        metin.setBackgroundColor(UmitTema.zemin());
         metin.setPadding(UmitStil.dp(this, 10), UmitStil.dp(this, 10), UmitStil.dp(this, 10), UmitStil.dp(this, 10));
         metin.setTypeface(Typeface.MONOSPACE);
         metin.setTextSize(13);
@@ -112,12 +113,12 @@ public class UmitEditorActivity extends AppCompatActivity {
             super.onBackPressed();
             return;
         }
-        new AlertDialog.Builder(this).setTitle("Değişiklikler kaydedilsin mi?")
+        UmitTema.goster(new AlertDialog.Builder(this).setTitle("Değişiklikler kaydedilsin mi?")
             .setPositiveButton("Kaydet", (d, w) -> {
                 if (kaydet()) finish();
             })
             .setNegativeButton("Kaydetme", (d, w) -> finish())
             .setNeutralButton("Vazgeç", null)
-            .show();
+            );
     }
 }

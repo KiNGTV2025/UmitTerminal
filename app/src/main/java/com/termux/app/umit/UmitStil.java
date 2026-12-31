@@ -6,13 +6,9 @@ import android.view.Gravity;
 import android.widget.Button;
 import android.widget.TextView;
 
-import com.termux.R;
 
 /** Ortak görünüm parçaları. */
 final class UmitStil {
-
-    static final int ALTIN = 0xFF8CFFA6;
-    static final int KREM = 0xFFEDE6D3;
 
     private UmitStil() {}
 
@@ -24,7 +20,7 @@ final class UmitStil {
         TextView t = new TextView(c);
         t.setText(metin);
         t.setTextSize(22);
-        t.setTextColor(ALTIN);
+        t.setTextColor(UmitTema.vurgu());
         t.setTypeface(Typeface.create("sans-serif-black", Typeface.NORMAL));
         t.setPadding(dp(c, 8), dp(c, 8), dp(c, 8), dp(c, 8));
         return t;
@@ -34,9 +30,9 @@ final class UmitStil {
         TextView t = new TextView(c);
         t.setText(metin);
         t.setTextSize(14);
-        t.setTextColor(KREM);
+        t.setTextColor(UmitTema.yazi());
         t.setGravity(Gravity.CENTER);
-        t.setBackgroundResource(R.drawable.umit_kart);
+        t.setBackground(UmitTema.kart(c));
         t.setClickable(true);
         t.setFocusable(true); // TV kumandası
         return t;
@@ -46,8 +42,8 @@ final class UmitStil {
         Button b = new Button(c);
         b.setText(ad);
         b.setAllCaps(false);
-        b.setTextColor(ALTIN);
-        b.setBackgroundResource(R.drawable.umit_dugme);
+        b.setTextColor(UmitTema.vurgu());
+        b.setBackground(UmitTema.dugme(c));
         b.setStateListAnimator(null);
         b.setMinWidth(0);
         b.setMinimumWidth(0);

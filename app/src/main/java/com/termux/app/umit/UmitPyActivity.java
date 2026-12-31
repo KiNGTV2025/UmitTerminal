@@ -112,13 +112,13 @@ public class UmitPyActivity extends AppCompatActivity {
         String[] adlar = new String[liste.size()];
         for (int i = 0; i < adlar.length; i++)
             adlar[i] = liste.get(i).getName() + "\n" + liste.get(i).getParent();
-        new AlertDialog.Builder(this)
+        UmitTema.goster(new AlertDialog.Builder(this)
             .setTitle("Çalıştırılacak Python dosyası")
             .setItems(adlar, (d, i) -> calistir(liste.get(i)))
             .setNeutralButton("Başka yerden seç", (d, w) -> sistemSecici())
             .setNegativeButton(android.R.string.cancel, (d, w) -> finish())
             .setOnCancelListener(d -> finish())
-            .show();
+            );
     }
 
     private void sistemSecici() {
@@ -157,7 +157,7 @@ public class UmitPyActivity extends AppCompatActivity {
                 : ad + "\n\nDosya ~/gelen klasörüne kopyalanacak. Yanındaki diğer modüller kopyalanmaz; "
                     + "yerinde çalıştırmak için terminalde bir kez termux-setup-storage yazın.";
 
-            new AlertDialog.Builder(this)
+            UmitTema.goster(new AlertDialog.Builder(this)
                 .setTitle("Bu dosya çalıştırılsın mı?")
                 .setMessage(aciklama)
                 .setPositiveButton("Çalıştır", (d, w) -> {
@@ -169,7 +169,7 @@ public class UmitPyActivity extends AppCompatActivity {
                 })
                 .setNegativeButton(android.R.string.cancel, (d, w) -> finish())
                 .setOnCancelListener(d -> finish())
-                .show();
+                );
         } catch (Exception e) {
             hata(String.valueOf(e.getMessage()));
         }

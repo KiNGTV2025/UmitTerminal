@@ -14,7 +14,6 @@ import androidx.appcompat.app.AlertDialog;
 
 import com.google.android.material.bottomsheet.BottomSheetBehavior;
 import com.google.android.material.bottomsheet.BottomSheetDialog;
-import com.termux.R;
 import com.termux.app.TermuxActivity;
 import com.termux.terminal.TerminalSession;
 
@@ -87,7 +86,7 @@ public final class UmitKomutlar {
         BottomSheetDialog sayfa = new BottomSheetDialog(activity);
         LinearLayout kok = new LinearLayout(activity);
         kok.setOrientation(LinearLayout.VERTICAL);
-        kok.setBackgroundResource(R.drawable.umit_sayfa);
+        kok.setBackground(UmitTema.sayfa(activity));
         int b = UmitStil.dp(activity, 12);
         kok.setPadding(b, b, b, b * 2);
         kok.addView(UmitStil.baslik(activity, "Merkez"));
@@ -127,7 +126,7 @@ public final class UmitKomutlar {
         for (int i = 0; i < liste.length; i++) {
             int bas = liste[i][0].length();
             SpannableString s = new SpannableString(liste[i][0] + "\n" + liste[i][1]);
-            s.setSpan(new ForegroundColorSpan(0xFF918C7C), bas, s.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            s.setSpan(new ForegroundColorSpan(UmitTema.soluk()), bas, s.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
             s.setSpan(new RelativeSizeSpan(0.8f), bas, s.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
             satirlar[i] = s;
         }
@@ -140,6 +139,7 @@ public final class UmitKomutlar {
             .setNegativeButton("Geri", (d, w) -> goster(activity))
             .create();
         pencere.show();
+        UmitTema.boya(pencere);
         // Basılı tutunca favorilere ekler
         pencere.getListView().setOnItemLongClickListener((p, v, i, id) -> {
             UmitFavoriler.ekle(activity, liste[i][1], liste[i][0]);

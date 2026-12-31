@@ -39,6 +39,7 @@
             android:gravity="center_vertical"
             android:orientation="horizontal">
             <View
+                android:id="@+id/umit_serit"
                 android:layout_width="3dp"
                 android:layout_height="24dp"
                 android:background="#45E06A" />
@@ -47,6 +48,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginLeft="12dp"
                 android:fontFamily="sans-serif-black"
+                android:id="@+id/umit_ad"
                 android:text="ÜMİT"
                 android:textColor="#8CFFA6"
                 android:textSize="20sp" />
@@ -56,6 +58,7 @@
                 android:layout_marginLeft="8dp"
                 android:fontFamily="sans-serif-thin"
                 android:letterSpacing="0.1"
+                android:id="@+id/umit_alt_ad"
                 android:text="TERMİNAL"
                 android:textColor="#A9CDB2"
                 android:textSize="11sp" />

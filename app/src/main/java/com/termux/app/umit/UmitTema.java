@@ -1,0 +1,180 @@
+package com.termux.app.umit;
+
+import android.app.Activity;
+import android.content.Context;
+import android.content.res.ColorStateList;
+import android.graphics.Color;
+import android.graphics.drawable.ColorDrawable;
+import android.graphics.drawable.Drawable;
+import android.graphics.drawable.GradientDrawable;
+import android.graphics.drawable.InsetDrawable;
+import android.graphics.drawable.RippleDrawable;
+import android.view.View;
+import android.view.ViewGroup;
+import android.view.Window;
+import android.widget.Button;
+import android.widget.CompoundButton;
+import android.widget.EditText;
+import android.widget.ListView;
+import android.widget.TextView;
+
+import androidx.appcompat.app.AlertDialog;
+
+import com.termux.shared.termux.TermuxConstants;
+
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.InputStream;
+import java.util.Properties;
+
+/** Seçili terminal temasından arayüz renklerini üretir. Tema seçilmemişse Ümit yeşili. */
+public final class UmitTema {
+
+    private UmitTema() {}
+
+    private static Properties oku() {
+        Properties p = new Properties();
+        File f = TermuxConstants.TERMUX_COLOR_PROPERTIES_FILE;
+        if (f.isFile()) {
+            try (InputStream in = new FileInputStream(f)) {
+                p.load(in);
+            } catch (Exception ignored) { }
+        }
+        return p;
+    }
+
+    private static int renk(String ad, int yoksa) {
+        try {
+            String d = oku().getProperty(ad);
+            return d == null ? yoksa : Color.parseColor(d.trim());
+        } catch (IllegalArgumentException e) {
+            return yoksa;
+        }
+    }
+
+    public static boolean secili() {
+        return oku().containsKey("background") || oku().containsKey("foreground") || oku().containsKey("cursor");
+    }
+
+    public static int zemin() { return renk("background", 0xFF030805); }
+
+    public static int yazi() { return renk("foreground", 0xFFEDE6D3); }
+
+    public static int vurgu() { return renk("cursor", 0xFF8CFFA6); }
+
+    public static int soluk() { return karistir(zemin(), yazi(), 0.6f); }
+
+    /** a'dan b'ye oran kadar yaklaşan opak renk. */
+    static int karistir(int a, int b, float oran) {
+        return Color.rgb(
+            Math.round(Color.red(a) + (Color.red(b) - Color.red(a)) * oran),
+            Math.round(Color.green(a) + (Color.green(b) - Color.green(a)) * oran),
+            Math.round(Color.blue(a) + (Color.blue(b) - Color.blue(a)) * oran));
+    }
+
+    static int saydam(int renk, int alfa) {
+        return (renk & 0x00FFFFFF) | (alfa << 24);
+    }
+
+    private static GradientDrawable sekil(Context c, int dolgu, int cizgi, int kose) {
+        GradientDrawable g = new GradientDrawable();
+        g.setColor(dolgu);
+        g.setCornerRadius(UmitStil.dp(c, kose));
+        g.setStroke(UmitStil.dp(c, 1), cizgi);
+        return g;
+    }
+
+    private static Drawable dalga(Context c, Drawable ic) {
+        return new RippleDrawable(ColorStateList.valueOf(saydam(vurgu(), 0x66)), ic, null);
+    }
+
+    public static Drawable dugme(Context c) {
+        return dalga(c, sekil(c, saydam(vurgu(), 0x22), saydam(vurgu(), 0x99), 18));
+    }
+
+    static Drawable kart(Context c) {
+        return dalga(c, sekil(c, karistir(zemin(), vurgu(), 0.09f), saydam(vurgu(), 0x40), 16));
+    }
+
+    public static Drawable ustCubuk(Context c) {
+        int d = UmitStil.dp(c, 4), y = UmitStil.dp(c, 6);
+        return new InsetDrawable(sekil(c, saydam(vurgu(), 0x18), saydam(vurgu(), 0x40), 22), y, d, y, d);
+    }
+
+    public static Drawable altCubuk(Context c) {
+        GradientDrawable g = sekil(c, saydam(vurgu(), 0x14), saydam(vurgu(), 0x35), 0);
+        float r = UmitStil.dp(c, 22);
+        g.setCornerRadii(new float[]{r, r, r, r, 0, 0, 0, 0});
+        return g;
+    }
+
+    static Drawable sayfa(Context c) {
+        GradientDrawable g = sekil(c, karistir(zemin(), vurgu(), 0.04f), saydam(vurgu(), 0x40), 0);
+        float r = UmitStil.dp(c, 24);
+        g.setCornerRadii(new float[]{r, r, r, r, 0, 0, 0, 0});
+        return g;
+    }
+
+    /** Durum ve gezinme çubuğu. */
+    public static void cubuklar(Window w) {
+        int z = zemin();
+        w.setStatusBarColor(z);
+        w.setNavigationBarColor(z);
+        boolean acik = Color.red(z) * 299 + Color.green(z) * 587 + Color.blue(z) * 114 > 140000;
+        int bayrak = w.getDecorView().getSystemUiVisibility();
+        int ikon = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
+        w.getDecorView().setSystemUiVisibility(acik ? bayrak | ikon : bayrak & ~ikon);
+    }
+
+    static void ekran(Activity a) {
+        cubuklar(a.getWindow());
+        a.getWindow().setBackgroundDrawable(new ColorDrawable(zemin()));
+    }
+
+    /** İçindeki bütün yazı, düğme ve girişleri temaya boyar. Renkli span'ler korunur. */
+    public static void boya(View v) {
+        if (v instanceof CompoundButton) {
+            ((CompoundButton) v).setTextColor(yazi());
+            ((CompoundButton) v).setButtonTintList(ColorStateList.valueOf(vurgu()));
+        } else if (v instanceof EditText) {
+            EditText e = (EditText) v;
+            e.setTextColor(yazi());
+            e.setHintTextColor(soluk());
+            e.setBackgroundTintList(ColorStateList.valueOf(vurgu()));
+        } else if (v instanceof Button) {
+            ((Button) v).setTextColor(vurgu());
+        } else if (v instanceof TextView) {
+            ((TextView) v).setTextColor(yazi());
+        } else if (v instanceof ViewGroup) {
+            ViewGroup g = (ViewGroup) v;
+            for (int i = 0; i < g.getChildCount(); i++) boya(g.getChildAt(i));
+        }
+    }
+
+    /** Pencereyi açar ve temaya boyar. */
+    public static AlertDialog goster(AlertDialog.Builder kurucu) {
+        AlertDialog d = kurucu.show();
+        boya(d);
+        return d;
+    }
+
+    static void boya(AlertDialog d) {
+        Window w = d.getWindow();
+        if (w == null) return;
+        Context c = d.getContext();
+        w.setBackgroundDrawable(new InsetDrawable(
+            sekil(c, karistir(zemin(), vurgu(), 0.07f), saydam(vurgu(), 0x55), 28), UmitStil.dp(c, 16)));
+        boya(w.getDecorView());
+        TextView baslik = d.findViewById(androidx.appcompat.R.id.alertTitle);
+        if (baslik != null) baslik.setTextColor(vurgu());
+        ListView liste = d.getListView();
+        if (liste != null) {
+            liste.setSelector(new ColorDrawable(saydam(vurgu(), 0x22)));
+            // Liste satırları sonradan oluşturulur ve geri dönüştürülür
+            liste.setOnHierarchyChangeListener(new ViewGroup.OnHierarchyChangeListener() {
+                @Override public void onChildViewAdded(View ust, View alt) { boya(alt); }
+                @Override public void onChildViewRemoved(View ust, View alt) { }
+            });
+        }
+    }
+}

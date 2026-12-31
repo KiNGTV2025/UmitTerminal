@@ -24,7 +24,10 @@ import android.widget.EditText;
 import android.widget.ImageButton;
 import android.widget.ListView;
 import android.widget.RelativeLayout;
+import android.widget.TextView;
 import android.widget.Toast;
+
+import java.util.List;
 
 import com.termux.R;
 import com.termux.app.api.file.FileReceiverActivity;
@@ -644,6 +647,10 @@ public final class TermuxActivity extends AppCompatActivity implements ServiceCo
 
     @Override
     public void onCreateContextMenu(ContextMenu menu, View v, ContextMenuInfo menuInfo) {
+        menuDoldur(menu);
+    }
+
+    private void menuDoldur(Menu menu) {
         TerminalSession currentSession = getCurrentSession();
         if (currentSession == null) return;
 
@@ -669,7 +676,7 @@ public final class TermuxActivity extends AppCompatActivity implements ServiceCo
     /** Hook system menu to show context menu instead. */
     @Override
     public boolean onCreateOptionsMenu(Menu menu) {
-        mTerminalView.showContextMenu();
+        umitMenu();
         return false;
     }
 
@@ -921,6 +928,61 @@ public final class TermuxActivity extends AppCompatActivity implements ServiceCo
         return mProperties;
     }
 
+
+
+
+    /** Sistem bağlam menüsü tema rengi almadığı için aynı öğeler temalı pencerede gösterilir. */
+    public void umitMenu() {
+        Menu menu = new android.widget.PopupMenu(this, mTerminalView).getMenu();
+        menuDoldur(menu);
+        if (menu.size() == 0) return;
+        List<MenuItem> ogeler = new java.util.ArrayList<>();
+        List<CharSequence> adlar = new java.util.ArrayList<>();
+        for (int i = 0; i < menu.size(); i++) {
+            MenuItem m = menu.getItem(i);
+            if (!m.isEnabled() || !m.isVisible()) continue;
+            ogeler.add(m);
+            adlar.add(m.isChecked() ? "✓  " + m.getTitle() : m.getTitle());
+        }
+        com.termux.app.umit.UmitTema.goster(new androidx.appcompat.app.AlertDialog.Builder(this)
+            .setItems(adlar.toArray(new CharSequence[0]), (d, i) -> onContextItemSelected(ogeler.get(i))));
+    }
+
+    /** Üst çubuk, düğmeler, tuş satırı ve yan menüyü seçili temaya boyar. */
+    public void umitTema() {
+        View ust = findViewById(R.id.umit_ust_cubuk);
+        if (ust == null) return;
+        int vurgu = com.termux.app.umit.UmitTema.vurgu();
+        int yazi = com.termux.app.umit.UmitTema.yazi();
+        android.content.res.ColorStateList ton = android.content.res.ColorStateList.valueOf(vurgu);
+
+        ust.setBackground(com.termux.app.umit.UmitTema.ustCubuk(this));
+        findViewById(R.id.umit_serit).setBackgroundColor(vurgu);
+        ((TextView) findViewById(R.id.umit_ad)).setTextColor(vurgu);
+        ((TextView) findViewById(R.id.umit_alt_ad)).setTextColor(com.termux.app.umit.UmitTema.soluk());
+        for (int id : new int[]{R.id.umit_komutlar, R.id.umit_py_ust}) {
+            android.widget.Button b = findViewById(id);
+            b.setBackground(com.termux.app.umit.UmitTema.dugme(this));
+            b.setTextColor(vurgu);
+            b.setCompoundDrawableTintList(ton);
+        }
+        findViewById(R.id.terminal_toolbar_view_pager).setBackground(com.termux.app.umit.UmitTema.altCubuk(this));
+        if (mExtraKeysView != null && mTermuxTerminalExtraKeys != null) {
+            mExtraKeysView.setButtonColors(yazi, vurgu, 0, (vurgu & 0x00FFFFFF) | 0x44000000);
+            mExtraKeysView.reload(mTermuxTerminalExtraKeys.getExtraKeysInfo(), mTerminalToolbarDefaultHeight);
+        }
+
+        View cekmece = findViewById(R.id.left_drawer);
+        cekmece.setBackgroundColor(com.termux.app.umit.UmitTema.zemin());
+        com.termux.app.umit.UmitTema.boya(findViewById(R.id.umit_py_button));
+        com.termux.app.umit.UmitTema.boya(findViewById(R.id.toggle_keyboard_button));
+        com.termux.app.umit.UmitTema.boya(findViewById(R.id.new_session_button));
+        ((android.widget.ImageButton) findViewById(R.id.settings_button)).setImageTintList(ton);
+        android.widget.ListView oturumlar = findViewById(R.id.terminal_sessions_list);
+        oturumlar.invalidateViews();
+
+        com.termux.app.umit.UmitTema.cubuklar(getWindow());
+    }
 
 
 

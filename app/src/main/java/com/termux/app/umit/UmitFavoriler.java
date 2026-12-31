@@ -73,6 +73,7 @@ final class UmitFavoriler {
             .setNegativeButton("Kapat", null)
             .create();
         pencere.show();
+        UmitTema.boya(pencere);
         pencere.getListView().setOnItemLongClickListener((p, v, i, id) -> {
             pencere.dismiss();
             duzenle(activity, i);
@@ -121,6 +122,6 @@ final class UmitFavoriler {
             yaz(activity, a);
             goster(activity);
         });
-        b.show();
+        UmitTema.goster(b);
     }
 }

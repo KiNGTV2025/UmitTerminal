@@ -78,7 +78,7 @@ public final class UmitGorunum {
     private UmitGorunum() {}
 
     static void goster(TermuxActivity activity) {
-        new AlertDialog.Builder(activity)
+        UmitTema.goster(new AlertDialog.Builder(activity)
             .setTitle("Görünüm")
             .setItems(new String[]{"Tema", "Yazı tipi", "Klavye üstü tuşlar (ESC, CTRL…)", "Güncellemeyi denetle"}, (d, i) -> {
                 if (i == 0) tema(activity);
@@ -87,7 +87,7 @@ public final class UmitGorunum {
                 else UmitGuncelleme.denetle(activity, true);
             })
             .setNegativeButton("Kapat", null)
-            .show();
+            );
     }
 
     private static void tema(TermuxActivity activity) {
@@ -99,7 +99,7 @@ public final class UmitGorunum {
                 s.setSpan(new ForegroundColorSpan(Color.parseColor(t.length == 1 ? "#45E06A" : t[k + 1])), k, k + 1, 0);
             adlar[i] = s;
         }
-        new AlertDialog.Builder(activity).setTitle("Tema").setItems(adlar, (d, i) -> {
+        UmitTema.goster(new AlertDialog.Builder(activity).setTitle("Tema").setItems(adlar, (d, i) -> {
             File f = TermuxConstants.TERMUX_COLOR_PROPERTIES_FILE;
             String[] t = TEMALAR[i];
             try {
@@ -107,13 +107,14 @@ public final class UmitGorunum {
                 if (t.length == 1) {
                     if (f.exists() && !f.delete()) throw new IOException("Silinemedi");
                 } else {
-                    yaz(f, "background=" + t[1] + "\nforeground=" + t[2] + "\ncursor=" + t[3] + "\n");
+                    yaz(f, "background=" + t[1] + "\nforeground=" + t[2] + "\ncursor=" + t[3]
+                        + "\ncolor2=" + t[3] + "\ncolor10=" + t[3] + "\n");
                 }
                 uygula(activity);
             } catch (IOException e) {
                 hata(activity, e);
             }
-        }).show();
+        }));
     }
 
     private static void yaziTipi(TermuxActivity activity) {
@@ -151,11 +152,11 @@ public final class UmitGorunum {
                     if (i > 0) tip = Typeface.createFromFile(liste.get(i - 1));
                 } catch (RuntimeException ignored) { }
                 v.setTypeface(tip);
-                v.setTextColor(Color.parseColor("#8CFFA6"));
+                v.setTextColor(UmitTema.vurgu());
                 return v;
             }
         };
-        new AlertDialog.Builder(activity).setTitle("Yazı tipi (kendi .ttf dosyanız: Dosyalar > basılı tut)")
+        UmitTema.goster(new AlertDialog.Builder(activity).setTitle("Yazı tipi (kendi .ttf dosyanız: Dosyalar > basılı tut)")
             .setAdapter(ornekli, (d, i) -> {
                 try {
                     yaziTipiYap(i == 0 ? null : liste.get(i - 1));
@@ -163,7 +164,7 @@ public final class UmitGorunum {
                 } catch (IOException e) {
                     hata(activity, e);
                 }
-            }).show();
+            }));
     }
 
     static void yaziTipiYap(File kaynak) throws IOException {
@@ -180,7 +181,7 @@ public final class UmitGorunum {
     private static void tuslar(TermuxActivity activity) {
         String[] adlar = new String[TUSLAR.length];
         for (int i = 0; i < adlar.length; i++) adlar[i] = TUSLAR[i][0];
-        new AlertDialog.Builder(activity).setTitle("Klavye üstü tuşlar (ESC, CTRL…)").setItems(adlar, (d, i) -> {
+        UmitTema.goster(new AlertDialog.Builder(activity).setTitle("Klavye üstü tuşlar (ESC, CTRL…)").setItems(adlar, (d, i) -> {
             if (!"".equals(TUSLAR[i][1])) {
                 tusYaz(activity, TUSLAR[i][1]);
                 return;
@@ -188,12 +189,11 @@ public final class UmitGorunum {
             EditText e = new EditText(activity);
             e.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_MULTI_LINE | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
             e.setText(TUSLAR[1][1]);
-            new AlertDialog.Builder(activity).setTitle("Tuşlar")
+            UmitTema.goster(new AlertDialog.Builder(activity).setTitle("Tuşlar")
                 .setView(e)
                 .setPositiveButton("Uygula", (p, w) -> tusYaz(activity, e.getText().toString().replace("\n", " ").trim()))
-                .setNegativeButton("Vazgeç", null)
-                .show();
-        }).show();
+                .setNegativeButton("Vazgeç", null));
+        }));
     }
 
     private static void tusYaz(TermuxActivity activity, String deger) {
@@ -223,6 +223,7 @@ public final class UmitGorunum {
     }
 
     private static void uygula(TermuxActivity activity) {
+        UmitMotd.yaz(activity); // açılış yazısı yeni oturumlarda tema renginde
         TermuxActivity.updateTermuxActivityStyling(activity, false);
     }
 

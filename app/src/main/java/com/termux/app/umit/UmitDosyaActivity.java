@@ -19,7 +19,6 @@ import android.widget.Toast;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 
-import com.termux.R;
 import com.termux.shared.termux.TermuxConstants;
 
 import java.io.File;
@@ -41,6 +40,7 @@ public class UmitDosyaActivity extends AppCompatActivity {
     protected void onCreate(Bundle durum) {
         super.onCreate(durum);
         setTitle("Dosyalar");
+        UmitTema.ekran(this);
         String kayitli = durum == null ? null : durum.getString("klasor");
         klasor = new File(kayitli != null ? kayitli : TermuxConstants.TERMUX_HOME_DIR_PATH);
 
@@ -54,7 +54,7 @@ public class UmitDosyaActivity extends AppCompatActivity {
         kok.setPadding(UmitStil.dp(this, 8), UmitStil.dp(this, 8), UmitStil.dp(this, 8), 0);
         kok.addView(UmitStil.baslik(this, "Dosyalar"));
         yol = new TextView(this);
-        yol.setTextColor(0xFF918C7C);
+        yol.setTextColor(UmitTema.soluk());
         yol.setPadding(24, 8, 24, 8);
         liste = new ListView(this);
         liste.setDivider(null);
@@ -122,13 +122,13 @@ public class UmitDosyaActivity extends AppCompatActivity {
             public View getView(int i, View eski, ViewGroup ust) {
                 View v = super.getView(i, eski, ust);
                 File f = dosyalar.get(i);
-                v.setBackgroundResource(R.drawable.umit_kart);
+                v.setBackground(UmitTema.kart(getContext()));
                 TextView ad = v.findViewById(android.R.id.text1);
                 ad.setText((f.isDirectory() ? "📁  " : "📄  ") + f.getName());
-                ad.setTextColor(UmitStil.KREM);
+                ad.setTextColor(UmitTema.yazi());
                 TextView bilgi = v.findViewById(android.R.id.text2);
                 bilgi.setText(f.isDirectory() ? "Klasör" : Formatter.formatShortFileSize(getContext(), f.length()));
-                bilgi.setTextColor(0xFF918C7C);
+                bilgi.setTextColor(UmitTema.soluk());
                 return v;
             }
         });
@@ -144,7 +144,7 @@ public class UmitDosyaActivity extends AppCompatActivity {
         if (f.isFile() && UmitCalistir.calisabilir(f)) secenekler.add("Çalıştır");
         String ad = f.getName().toLowerCase(Locale.ROOT);
         if (f.isFile() && (ad.endsWith(".ttf") || ad.endsWith(".otf"))) secenekler.add("Yazı tipi yap");
-        new AlertDialog.Builder(this).setTitle(f.getName())
+        UmitTema.goster(new AlertDialog.Builder(this).setTitle(f.getName())
             .setItems(secenekler.toArray(new String[0]), (d, i) -> {
                 switch (secenekler.get(i)) {
                     case "Aç":
@@ -158,15 +158,14 @@ public class UmitDosyaActivity extends AppCompatActivity {
                         });
                         break;
                     case "Sil":
-                        new AlertDialog.Builder(this)
+                        UmitTema.goster(new AlertDialog.Builder(this)
                             .setTitle("Silinsin mi?")
                             .setMessage(f.getPath() + "\n\nBu işlem geri alınamaz.")
                             .setPositiveButton("Sil", (p, w) -> {
                                 if (!sil(f)) mesaj("Silinemedi");
                                 yenile();
                             })
-                            .setNegativeButton("Vazgeç", null)
-                            .show();
+                            .setNegativeButton("Vazgeç", null));
                         break;
                     case "Çalıştır":
                         UmitCalistir.betik(this, f);
@@ -179,7 +178,7 @@ public class UmitDosyaActivity extends AppCompatActivity {
                             mesaj(e.getMessage());
                         }
                 }
-            }).show();
+            }));
     }
 
     /** Kısayolların (ör. ~/storage) hedefine girmez, yalnızca kısayolu siler. */
@@ -198,7 +197,7 @@ public class UmitDosyaActivity extends AppCompatActivity {
     }
 
     private void yeni() {
-        new AlertDialog.Builder(this)
+        UmitTema.goster(new AlertDialog.Builder(this)
             .setItems(new String[]{"Yeni dosya", "Yeni klasör"}, (d, i) -> adSor("Ad", "", ad -> {
                 File f = new File(klasor, ad);
                 try {
@@ -209,7 +208,7 @@ public class UmitDosyaActivity extends AppCompatActivity {
                     mesaj(e.getMessage());
                 }
                 yenile();
-            })).show();
+            })));
     }
 
     private interface Ad {
@@ -220,14 +219,14 @@ public class UmitDosyaActivity extends AppCompatActivity {
         EditText e = new EditText(this);
         e.setSingleLine();
         e.setText(eski);
-        new AlertDialog.Builder(this).setTitle(baslik).setView(e)
+        UmitTema.goster(new AlertDialog.Builder(this).setTitle(baslik).setView(e)
             .setPositiveButton("Tamam", (d, w) -> {
                 String ad = e.getText().toString().trim();
                 if (ad.isEmpty() || ad.contains("/") || ad.equals(".") || ad.equals("..")) mesaj("Geçersiz ad");
                 else sonuc.al(ad);
             })
             .setNegativeButton("Vazgeç", null)
-            .show();
+            );
     }
 
     private void mesaj(String m) {
