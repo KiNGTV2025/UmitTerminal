@@ -59,21 +59,919 @@
             android:resizeableActivity="true"
             android:theme="@style/Theme.TermuxActivity.DayNight.NoActionBar"
             tools:targetApi="n">
+        </activity>
+
+        <activity-alias
+            android:name=".app.umit.Logo_yesil"
+            android:enabled="true"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher"
+            android:roundIcon="@mipmap/ic_launcher_round"
+            android:label="@string/application_name"
+            android:targetActivity=".app.TermuxActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
-
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
-
                 <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
             </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />
+        </activity-alias>
 
-            <meta-data
-                android:name="android.app.shortcuts"
-                android:resource="@xml/shortcuts" />
-        </activity>
+        <activity-alias
+            android:name=".app.umit.Logo_00d2ff"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_umit_00d2ff"
+            android:roundIcon="@mipmap/ic_umit_00d2ff"
+            android:label="@string/application_name"
+            android:targetActivity=".app.TermuxActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />
+        </activity-alias>
+
+        <activity-alias
+            android:name=".app.umit.Logo_00ff88"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_umit_00ff88"
+            android:roundIcon="@mipmap/ic_umit_00ff88"
+            android:label="@string/application_name"
+            android:targetActivity=".app.TermuxActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />
+        </activity-alias>
+
+        <activity-alias
+            android:name=".app.umit.Logo_0288d1"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_umit_0288d1"
+            android:roundIcon="@mipmap/ic_umit_0288d1"
+            android:label="@string/application_name"
+            android:targetActivity=".app.TermuxActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />
+        </activity-alias>
+
+        <activity-alias
+            android:name=".app.umit.Logo_1565c0"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_umit_1565c0"
+            android:roundIcon="@mipmap/ic_umit_1565c0"
+            android:label="@string/application_name"
+            android:targetActivity=".app.TermuxActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />
+        </activity-alias>
+
+        <activity-alias
+            android:name=".app.umit.Logo_1db954"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_umit_1db954"
+            android:roundIcon="@mipmap/ic_umit_1db954"
+            android:label="@string/application_name"
+            android:targetActivity=".app.TermuxActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />
+        </activity-alias>
+
+        <activity-alias
+            android:name=".app.umit.Logo_22d3ee"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_umit_22d3ee"
+            android:roundIcon="@mipmap/ic_umit_22d3ee"
+            android:label="@string/application_name"
+            android:targetActivity=".app.TermuxActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />
+        </activity-alias>
+
+        <activity-alias
+            android:name=".app.umit.Logo_2563eb"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_umit_2563eb"
+            android:roundIcon="@mipmap/ic_umit_2563eb"
+            android:label="@string/application_name"
+            android:targetActivity=".app.TermuxActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />
+        </activity-alias>
+
+        <activity-alias
+            android:name=".app.umit.Logo_2ecc71"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_umit_2ecc71"
+            android:roundIcon="@mipmap/ic_umit_2ecc71"
+            android:label="@string/application_name"
+            android:targetActivity=".app.TermuxActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />
+        </activity-alias>
+
+        <activity-alias
+            android:name=".app.umit.Logo_33ff66"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_umit_33ff66"
+            android:roundIcon="@mipmap/ic_umit_33ff66"
+            android:label="@string/application_name"
+            android:targetActivity=".app.TermuxActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />
+        </activity-alias>
+
+        <activity-alias
+            android:name=".app.umit.Logo_3d9bff"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_umit_3d9bff"
+            android:roundIcon="@mipmap/ic_umit_3d9bff"
+            android:label="@string/application_name"
+            android:targetActivity=".app.TermuxActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />
+        </activity-alias>
+
+        <activity-alias
+            android:name=".app.umit.Logo_58a6ff"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_umit_58a6ff"
+            android:roundIcon="@mipmap/ic_umit_58a6ff"
+            android:label="@string/application_name"
+            android:targetActivity=".app.TermuxActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />
+        </activity-alias>
+
+        <activity-alias
+            android:name=".app.umit.Logo_61afef"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_umit_61afef"
+            android:roundIcon="@mipmap/ic_umit_61afef"
+            android:label="@string/application_name"
+            android:targetActivity=".app.TermuxActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />
+        </activity-alias>
+
+        <activity-alias
+            android:name=".app.umit.Logo_7aa2f7"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_umit_7aa2f7"
+            android:roundIcon="@mipmap/ic_umit_7aa2f7"
+            android:label="@string/application_name"
+            android:targetActivity=".app.TermuxActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />
+        </activity-alias>
+
+        <activity-alias
+            android:name=".app.umit.Logo_7e9cd8"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_umit_7e9cd8"
+            android:roundIcon="@mipmap/ic_umit_7e9cd8"
+            android:label="@string/application_name"
+            android:targetActivity=".app.TermuxActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />
+        </activity-alias>
+
+        <activity-alias
+            android:name=".app.umit.Logo_7fdbca"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_umit_7fdbca"
+            android:roundIcon="@mipmap/ic_umit_7fdbca"
+            android:label="@string/application_name"
+            android:targetActivity=".app.TermuxActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />
+        </activity-alias>
+
+        <activity-alias
+            android:name=".app.umit.Logo_82aaff"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_umit_82aaff"
+            android:roundIcon="@mipmap/ic_umit_82aaff"
+            android:label="@string/application_name"
+            android:targetActivity=".app.TermuxActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />
+        </activity-alias>
+
+        <activity-alias
+            android:name=".app.umit.Logo_88c0d0"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_umit_88c0d0"
+            android:roundIcon="@mipmap/ic_umit_88c0d0"
+            android:label="@string/application_name"
+            android:targetActivity=".app.TermuxActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />
+        </activity-alias>
+
+        <activity-alias
+            android:name=".app.umit.Logo_9333ea"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_umit_9333ea"
+            android:roundIcon="@mipmap/ic_umit_9333ea"
+            android:label="@string/application_name"
+            android:targetActivity=".app.TermuxActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />
+        </activity-alias>
+
+        <activity-alias
+            android:name=".app.umit.Logo_a6e22e"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_umit_a6e22e"
+            android:roundIcon="@mipmap/ic_umit_a6e22e"
+            android:label="@string/application_name"
+            android:targetActivity=".app.TermuxActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />
+        </activity-alias>
+
+        <activity-alias
+            android:name=".app.umit.Logo_a7c080"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_umit_a7c080"
+            android:roundIcon="@mipmap/ic_umit_a7c080"
+            android:label="@string/application_name"
+            android:targetActivity=".app.TermuxActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />
+        </activity-alias>
+
+        <activity-alias
+            android:name=".app.umit.Logo_af3a03"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_umit_af3a03"
+            android:roundIcon="@mipmap/ic_umit_af3a03"
+            android:label="@string/application_name"
+            android:targetActivity=".app.TermuxActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />
+        </activity-alias>
+
+        <activity-alias
+            android:name=".app.umit.Logo_b388ff"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_umit_b388ff"
+            android:roundIcon="@mipmap/ic_umit_b388ff"
+            android:label="@string/application_name"
+            android:targetActivity=".app.TermuxActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />
+        </activity-alias>
+
+        <activity-alias
+            android:name=".app.umit.Logo_b47aff"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_umit_b47aff"
+            android:roundIcon="@mipmap/ic_umit_b47aff"
+            android:label="@string/application_name"
+            android:targetActivity=".app.TermuxActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />
+        </activity-alias>
+
+        <activity-alias
+            android:name=".app.umit.Logo_b58900"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_umit_b58900"
+            android:roundIcon="@mipmap/ic_umit_b58900"
+            android:label="@string/application_name"
+            android:targetActivity=".app.TermuxActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />
+        </activity-alias>
+
+        <activity-alias
+            android:name=".app.umit.Logo_bjk"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_umit_bjk"
+            android:roundIcon="@mipmap/ic_umit_bjk"
+            android:label="@string/application_name"
+            android:targetActivity=".app.TermuxActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />
+        </activity-alias>
+
+        <activity-alias
+            android:name=".app.umit.Logo_bursa"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_umit_bursa"
+            android:roundIcon="@mipmap/ic_umit_bursa"
+            android:label="@string/application_name"
+            android:targetActivity=".app.TermuxActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />
+        </activity-alias>
+
+        <activity-alias
+            android:name=".app.umit.Logo_c9a24b"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_umit_c9a24b"
+            android:roundIcon="@mipmap/ic_umit_c9a24b"
+            android:label="@string/application_name"
+            android:targetActivity=".app.TermuxActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />
+        </activity-alias>
+
+        <activity-alias
+            android:name=".app.umit.Logo_d4af37"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_umit_d4af37"
+            android:roundIcon="@mipmap/ic_umit_d4af37"
+            android:label="@string/application_name"
+            android:targetActivity=".app.TermuxActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />
+        </activity-alias>
+
+        <activity-alias
+            android:name=".app.umit.Logo_e50914"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_umit_e50914"
+            android:roundIcon="@mipmap/ic_umit_e50914"
+            android:label="@string/application_name"
+            android:targetActivity=".app.TermuxActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />
+        </activity-alias>
+
+        <activity-alias
+            android:name=".app.umit.Logo_ea580c"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_umit_ea580c"
+            android:roundIcon="@mipmap/ic_umit_ea580c"
+            android:label="@string/application_name"
+            android:targetActivity=".app.TermuxActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />
+        </activity-alias>
+
+        <activity-alias
+            android:name=".app.umit.Logo_ebbcba"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_umit_ebbcba"
+            android:roundIcon="@mipmap/ic_umit_ebbcba"
+            android:label="@string/application_name"
+            android:targetActivity=".app.TermuxActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />
+        </activity-alias>
+
+        <activity-alias
+            android:name=".app.umit.Logo_ec4899"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_umit_ec4899"
+            android:roundIcon="@mipmap/ic_umit_ec4899"
+            android:label="@string/application_name"
+            android:targetActivity=".app.TermuxActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />
+        </activity-alias>
+
+        <activity-alias
+            android:name=".app.umit.Logo_eses"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_umit_eses"
+            android:roundIcon="@mipmap/ic_umit_eses"
+            android:label="@string/application_name"
+            android:targetActivity=".app.TermuxActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />
+        </activity-alias>
+
+        <activity-alias
+            android:name=".app.umit.Logo_f5c2e7"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_umit_f5c2e7"
+            android:roundIcon="@mipmap/ic_umit_f5c2e7"
+            android:label="@string/application_name"
+            android:targetActivity=".app.TermuxActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />
+        </activity-alias>
+
+        <activity-alias
+            android:name=".app.umit.Logo_f97316"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_umit_f97316"
+            android:roundIcon="@mipmap/ic_umit_f97316"
+            android:label="@string/application_name"
+            android:targetActivity=".app.TermuxActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />
+        </activity-alias>
+
+        <activity-alias
+            android:name=".app.umit.Logo_fb"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_umit_fb"
+            android:roundIcon="@mipmap/ic_umit_fb"
+            android:label="@string/application_name"
+            android:targetActivity=".app.TermuxActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />
+        </activity-alias>
+
+        <activity-alias
+            android:name=".app.umit.Logo_fe8019"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_umit_fe8019"
+            android:roundIcon="@mipmap/ic_umit_fe8019"
+            android:label="@string/application_name"
+            android:targetActivity=".app.TermuxActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />
+        </activity-alias>
+
+        <activity-alias
+            android:name=".app.umit.Logo_ff2a6d"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_umit_ff2a6d"
+            android:roundIcon="@mipmap/ic_umit_ff2a6d"
+            android:label="@string/application_name"
+            android:targetActivity=".app.TermuxActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />
+        </activity-alias>
+
+        <activity-alias
+            android:name=".app.umit.Logo_ff3b5c"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_umit_ff3b5c"
+            android:roundIcon="@mipmap/ic_umit_ff3b5c"
+            android:label="@string/application_name"
+            android:targetActivity=".app.TermuxActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />
+        </activity-alias>
+
+        <activity-alias
+            android:name=".app.umit.Logo_ff79c6"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_umit_ff79c6"
+            android:roundIcon="@mipmap/ic_umit_ff79c6"
+            android:label="@string/application_name"
+            android:targetActivity=".app.TermuxActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />
+        </activity-alias>
+
+        <activity-alias
+            android:name=".app.umit.Logo_ff7edb"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_umit_ff7edb"
+            android:roundIcon="@mipmap/ic_umit_ff7edb"
+            android:label="@string/application_name"
+            android:targetActivity=".app.TermuxActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />
+        </activity-alias>
+
+        <activity-alias
+            android:name=".app.umit.Logo_ffb454"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_umit_ffb454"
+            android:roundIcon="@mipmap/ic_umit_ffb454"
+            android:label="@string/application_name"
+            android:targetActivity=".app.TermuxActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />
+        </activity-alias>
+
+        <activity-alias
+            android:name=".app.umit.Logo_ffcc33"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_umit_ffcc33"
+            android:roundIcon="@mipmap/ic_umit_ffcc33"
+            android:label="@string/application_name"
+            android:targetActivity=".app.TermuxActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />
+        </activity-alias>
+
+        <activity-alias
+            android:name=".app.umit.Logo_gs"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_umit_gs"
+            android:roundIcon="@mipmap/ic_umit_gs"
+            android:label="@string/application_name"
+            android:targetActivity=".app.TermuxActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />
+        </activity-alias>
+
+        <activity-alias
+            android:name=".app.umit.Logo_sakarya"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_umit_sakarya"
+            android:roundIcon="@mipmap/ic_umit_sakarya"
+            android:label="@string/application_name"
+            android:targetActivity=".app.TermuxActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />
+        </activity-alias>
+
+        <activity-alias
+            android:name=".app.umit.Logo_ts"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_umit_ts"
+            android:roundIcon="@mipmap/ic_umit_ts"
+            android:label="@string/application_name"
+            android:targetActivity=".app.TermuxActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />
+        </activity-alias>
+
+        <activity-alias
+            android:name=".app.umit.Logo_turkiye"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_umit_turkiye"
+            android:roundIcon="@mipmap/ic_umit_turkiye"
+            android:label="@string/application_name"
+            android:targetActivity=".app.TermuxActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />
+        </activity-alias>
 
         <activity-alias
             android:name=".HomeActivity"

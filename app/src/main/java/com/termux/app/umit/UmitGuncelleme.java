@@ -574,36 +574,66 @@ public class UmitGuncelleme extends AppCompatActivity {
             getResources().getDisplayMetrics().widthPixels * 92 / 100), -2);
     };
 
-    /** "Yükle"den sonra düğmeler gizlenir, ekrana doğru büyüyen bekleme yazısı gösterilir. */
+    /** "Yükle"den sonra düğmeler gizlenir, 3 boyutlu kartta bekleme yazısı gösterilir. */
     private void beklemeEkrani() {
         if (bekleme != null || isFinishing()) return;
         android.view.ViewGroup icerik = findViewById(android.R.id.content);
         icerik.getChildAt(0).setVisibility(View.GONE);
-        android.widget.FrameLayout alan = new android.widget.FrameLayout(this);
-        TextView t = new TextView(this);
-        t.setTag("yazi");
-        t.setText(UmitDil.c("Uygulama yeniden başlatılıyor") + "\n" + UmitDil.c("Bekleyin…"));
-        t.setTextSize(20);
-        t.setTypeface(Typeface.DEFAULT_BOLD);
-        t.setTextColor(UmitTema.vurgu());
-        t.setGravity(Gravity.CENTER);
-        t.setShadowLayer(18, 0, 6, UmitTema.saydam(UmitTema.vurgu(), 0x80));
-        alan.addView(t, new android.widget.FrameLayout.LayoutParams(-1, -2, Gravity.CENTER));
-        icerik.addView(alan, new android.view.ViewGroup.LayoutParams(-1, UmitStil.dp(this, 320)));
-        bekleme = alan;
-        getWindow().setLayout(getResources().getDisplayMetrics().widthPixels * 96 / 100, -2);
 
-        android.view.animation.ScaleAnimation buyu = new android.view.animation.ScaleAnimation(
-            0.4f, 1.3f, 0.4f, 1.3f, android.view.animation.Animation.RELATIVE_TO_SELF, 0.5f,
-            android.view.animation.Animation.RELATIVE_TO_SELF, 0.5f);
-        android.view.animation.AlphaAnimation belir = new android.view.animation.AlphaAnimation(0.2f, 1f);
-        android.view.animation.AnimationSet hareket = new android.view.animation.AnimationSet(true);
-        for (android.view.animation.Animation a : new android.view.animation.Animation[]{buyu, belir}) {
-            a.setDuration(1400);
-            a.setRepeatCount(android.view.animation.Animation.INFINITE);
-            hareket.addAnimation(a);
+        GradientDrawable yan = new GradientDrawable();
+        yan.setColor(UmitTema.karistir(UmitTema.vurgu(), 0xFF000000, 0.55f));
+        yan.setCornerRadius(UmitStil.dp(this, 26));
+        GradientDrawable yuz = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, new int[]{
+            UmitTema.karistir(UmitTema.zemin(), UmitTema.vurgu(), 0.30f), UmitTema.zemin()});
+        yuz.setCornerRadius(UmitStil.dp(this, 26));
+        yuz.setStroke(UmitStil.dp(this, 2), UmitTema.saydam(UmitTema.vurgu(), 0xB0));
+        android.graphics.drawable.LayerDrawable kabarik = new android.graphics.drawable.LayerDrawable(
+            new android.graphics.drawable.Drawable[]{yan, yuz});
+        kabarik.setLayerInset(1, 0, 0, 0, UmitStil.dp(this, 8));
+
+        LinearLayout kart = new LinearLayout(this);
+        kart.setOrientation(LinearLayout.VERTICAL);
+        kart.setGravity(Gravity.CENTER_HORIZONTAL);
+        kart.setBackground(kabarik);
+        int ic = UmitStil.dp(this, 22);
+        kart.setPadding(ic, ic, ic, ic + UmitStil.dp(this, 8));
+
+        android.widget.ImageView simge = new android.widget.ImageView(this);
+        simge.setTag("yazi"); // nabız gibi atan logo; yazı sabit kalır ve kesilmez
+        try { // seçili uygulama logosu
+            simge.setImageDrawable(getPackageManager().getActivityIcon(
+                getPackageManager().getLaunchIntentForPackage(getPackageName()).getComponent()));
+        } catch (Exception e) {
+            simge.setImageResource(com.termux.R.mipmap.ic_launcher);
         }
-        t.startAnimation(hareket);
+        kart.addView(simge, new LinearLayout.LayoutParams(UmitStil.dp(this, 104), UmitStil.dp(this, 104)));
+
+        TextView baslik = yazi(kart, "Uygulama yeniden başlatılıyor", 20, UmitTema.yazi());
+        baslik.setPadding(0, UmitStil.dp(this, 22), 0, 0);
+        baslik.setShadowLayer(4, 0, 4, 0xB0000000);
+        TextView alt = yazi(kart, "Bekleyin…", 17, UmitTema.vurgu());
+        alt.setPadding(0, UmitStil.dp(this, 8), 0, UmitStil.dp(this, 18));
+        android.widget.ProgressBar cizgi = new android.widget.ProgressBar(this, null,
+            android.R.attr.progressBarStyleHorizontal);
+        cizgi.setIndeterminate(true);
+        cizgi.setIndeterminateTintList(android.content.res.ColorStateList.valueOf(UmitTema.vurgu()));
+        kart.addView(cizgi, new LinearLayout.LayoutParams(-1, -2));
+
+        // Kısa ekranda (yatay, TV) kaydırılabilir; hiçbir şey kesilmez
+        ScrollView alan = new ScrollView(this);
+        int dis = UmitStil.dp(this, 14);
+        alan.setPadding(dis, dis, dis, dis);
+        alan.addView(kart);
+        icerik.addView(alan, new android.view.ViewGroup.LayoutParams(-1, -2));
+        bekleme = alan;
+
+        android.view.animation.ScaleAnimation nabiz = new android.view.animation.ScaleAnimation(
+            0.85f, 1.1f, 0.85f, 1.1f, android.view.animation.Animation.RELATIVE_TO_SELF, 0.5f,
+            android.view.animation.Animation.RELATIVE_TO_SELF, 0.5f);
+        nabiz.setDuration(800);
+        nabiz.setRepeatCount(android.view.animation.Animation.INFINITE);
+        nabiz.setRepeatMode(android.view.animation.Animation.REVERSE);
+        simge.startAnimation(nabiz);
         // Sistem hiç sonuç bildirmezse ekran burada kilitli kalmasın
         beklemeSaati.postDelayed(bekleKaldir, 60000);
     }

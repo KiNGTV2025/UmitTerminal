@@ -34,6 +34,7 @@ public class UmitYenidenAc extends BroadcastReceiver {
     @Override
     public void onReceive(Context c, Intent i) {
         if (i == null || !Intent.ACTION_MY_PACKAGE_REPLACED.equals(i.getAction())) return;
+        UmitGorunum.logoOnar(c);
         long zaman = depo(c).getLong("kurulum", 0);
         depo(c).edit().remove("kurulum").apply();
         // Elle kurulumda ya da eski bir işarette uygulama kendiliğinden açılmaz

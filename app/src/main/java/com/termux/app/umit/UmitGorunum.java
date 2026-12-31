@@ -229,9 +229,76 @@ public final class UmitGorunum {
                     + "\ncolor2=" + t[3] + "\ncolor10=" + t[3] + "\n");
             }
             uygula(activity);
+            logoSor(activity, t);
         } catch (IOException e) {
             hata(activity, e);
         }
+    }
+
+    /** İki renkli takım temalarının kendi logosu, ötekilerde vurgu rengi; varsayılan yeşil. */
+    private static String logoAdi(String[] t) {
+        if (t.length == 1) return "yesil";
+        switch (t[0]) {
+            case "Galatasaray": return "gs";
+            case "Fenerbahçe": return "fb";
+            case "Beşiktaş": return "bjk";
+            case "Trabzonspor": return "ts";
+            case "Bursaspor": return "bursa";
+            case "Eskişehirspor": return "eses";
+            case "Sakarya": return "sakarya";
+            case "Türkiye": return "turkiye";
+            default: return t[3].substring(1).toLowerCase(Locale.ROOT);
+        }
+    }
+
+    /** "yesil" ve temalardaki bütün vurgu renkleri. */
+    private static java.util.Set<String> logolar() {
+        java.util.Set<String> s = new java.util.LinkedHashSet<>();
+        for (String[] t : TEMALAR) s.add(logoAdi(t));
+        return s;
+    }
+
+    /** Güncellemede seçili logo kaldırıldıysa uygulama simgesiz kalmasın. */
+    static void logoOnar(Context c) {
+        android.content.pm.PackageManager pm = c.getPackageManager();
+        for (String ad : logolar())
+            if (pm.getComponentEnabledSetting(takma(c, ad))
+                == android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_ENABLED) return;
+        pm.setComponentEnabledSetting(takma(c, "yesil"),
+            android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_ENABLED,
+            android.content.pm.PackageManager.DONT_KILL_APP);
+    }
+
+    private static android.content.ComponentName takma(Context c, String ad) {
+        return new android.content.ComponentName(c, "com.termux.app.umit.Logo_" + ad);
+    }
+
+    private static void logoSor(TermuxActivity a, String[] tema) {
+        String ad = logoAdi(tema);
+        android.content.pm.PackageManager pm = a.getPackageManager();
+        int durum = pm.getComponentEnabledSetting(takma(a, ad));
+        boolean kullanimda = durum == android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_ENABLED
+            || (ad.equals("yesil") && durum == android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_DEFAULT);
+        if (kullanimda) return;
+        UmitTema.goster(new AlertDialog.Builder(a)
+            .setTitle("Uygulama logosu")
+            .setMessage("Uygulama logosu seçilen tema renginde olsun mu?\n\nAna ekrandaki kısayol kaybolursa uygulama listesinden yeniden ekleyin.")
+            .setPositiveButton("Evet", (d, w) -> {
+                try {
+                    // Önce yenisi açılır; uygulama hiçbir an simgesiz kalmaz
+                    pm.setComponentEnabledSetting(takma(a, ad),
+                        android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_ENABLED,
+                        android.content.pm.PackageManager.DONT_KILL_APP);
+                    for (String diger : logolar())
+                        if (!diger.equals(ad))
+                            pm.setComponentEnabledSetting(takma(a, diger),
+                                android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
+                                android.content.pm.PackageManager.DONT_KILL_APP);
+                } catch (RuntimeException e) {
+                    hata(a, e);
+                }
+            })
+            .setNegativeButton("Hayır", null));
     }
 
     private static void yaziTipi(TermuxActivity activity) {
