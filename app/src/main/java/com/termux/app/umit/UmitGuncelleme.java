@@ -6,6 +6,8 @@ import android.content.Intent;
 import android.content.pm.PackageInstaller;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AlertDialog;
@@ -27,6 +29,10 @@ public class UmitGuncelleme extends AppCompatActivity {
 
     private static final String DURUM = "com.umterm.GUNCELLEME_DURUMU";
     private static long sonDenetim;
+    private static final Handler ZAMANLAYICI = new Handler(Looper.getMainLooper());
+    private static AlertDialog acik;
+    /** "Sonra" denen sürüm, uygulama kapanana kadar kendiliğinden yeniden sorulmaz. */
+    private static int ertelenen;
 
     public static void denetle(Activity a) {
         denetle(a, false);
@@ -38,8 +44,13 @@ public class UmitGuncelleme extends AppCompatActivity {
             if (elle) bildir(a, "Bu APK GitHub'da derlenmediği için güncelleme denetlenemiyor.");
             return;
         }
+        // Uygulama açık kaldığı sürece 5 dakikada bir yeniden bakılır
+        ZAMANLAYICI.removeCallbacksAndMessages(null);
+        ZAMANLAYICI.postDelayed(() -> {
+            if (!a.isFinishing() && !a.isDestroyed()) denetle(a, false);
+        }, 5 * 60 * 1000);
         long simdi = System.currentTimeMillis();
-        if (!elle && simdi - sonDenetim < 10 * 60 * 1000) return;
+        if (!elle && simdi - sonDenetim < 2 * 60 * 1000) return;
         sonDenetim = simdi;
         new Thread(() -> {
             try {
@@ -50,6 +61,7 @@ public class UmitGuncelleme extends AppCompatActivity {
                     if (elle) bildir(a, "Güncel sürüm kurulu (#" + BuildConfig.VERSION_CODE + ")");
                     return;
                 }
+                if (!elle && yeni == ertelenen) return;
                 String ad = "UmitTerminal_" + Build.SUPPORTED_ABIS[0] + ".apk";
                 JSONArray dosyalar = s.getJSONArray("assets");
                 for (int i = 0; i < dosyalar.length(); i++) {
@@ -58,12 +70,13 @@ public class UmitGuncelleme extends AppCompatActivity {
                     String adres = d.getString("browser_download_url");
                     a.runOnUiThread(() -> {
                         if (a.isFinishing() || a.isDestroyed()) return;
-                        new AlertDialog.Builder(a)
+                        if (acik != null && acik.isShowing()) return;
+                        acik = new AlertDialog.Builder(a)
                             .setTitle("Yeni sürüm var (#" + yeni + ")")
                             .setMessage("Şimdi güncellensin mi? Kurulum sırasında açık oturumlar kapanır.")
                             .setPositiveButton("Güncelle", (x, w) ->
                                 a.startActivity(new Intent(a, UmitGuncelleme.class).putExtra("adres", adres)))
-                            .setNegativeButton("Sonra", null)
+                            .setNegativeButton("Sonra", (x, w) -> ertelenen = yeni)
                             .setCancelable(false) // geri tuşu veya dışarı dokunma kapatmasın
                             .show();
                     });
