@@ -240,6 +240,14 @@ public final class UmitTema {
         a.getSupportFragmentManager().registerFragmentLifecycleCallbacks(
             new androidx.fragment.app.FragmentManager.FragmentLifecycleCallbacks() {
                 @Override
+                public void onFragmentStarted(androidx.fragment.app.FragmentManager m, androidx.fragment.app.Fragment f) {
+                    if (f instanceof androidx.fragment.app.DialogFragment) {
+                        android.app.Dialog d = ((androidx.fragment.app.DialogFragment) f).getDialog();
+                        if (d != null) boya(d);
+                    }
+                }
+
+                @Override
                 public void onFragmentViewCreated(androidx.fragment.app.FragmentManager m,
                         androidx.fragment.app.Fragment f, View v, android.os.Bundle b) {
                     if (!(f instanceof androidx.preference.PreferenceFragmentCompat)) return;
@@ -291,6 +299,11 @@ public final class UmitTema {
 
     /** İçindeki bütün yazı, düğme ve girişleri temaya boyar. Renkli span'ler korunur. */
     public static void boya(View v) {
+        if (v instanceof TextView) ayrinti((TextView) v);
+        if (v instanceof android.widget.ProgressBar) {
+            ((android.widget.ProgressBar) v).setIndeterminateTintList(ColorStateList.valueOf(vurgu()));
+            ((android.widget.ProgressBar) v).setProgressTintList(ColorStateList.valueOf(vurgu()));
+        }
         if (v instanceof CompoundButton) {
             ((CompoundButton) v).setTextColor(yazi());
             ((CompoundButton) v).setButtonTintList(ColorStateList.valueOf(vurgu()));
@@ -325,7 +338,31 @@ public final class UmitTema {
         return d;
     }
 
-    static void boya(AlertDialog d) {
+    /** Android'in gri bildirimi yerine tema renginde bildirim. Gösterilmeden döner. */
+    @SuppressWarnings("deprecation") // özel görünümlü bildirim targetSdk 28'de desteklenir
+    public static android.widget.Toast tost(Context c, CharSequence metin, int sure) {
+        TextView t = new TextView(c);
+        t.setText(metin);
+        t.setTextSize(14);
+        t.setTextColor(yazi());
+        t.setGravity(android.view.Gravity.CENTER);
+        t.setBackground(sekil(c, karistir(zemin(), vurgu(), 0.14f), saydam(vurgu(), 0x99), 24));
+        int yatay = UmitStil.dp(c, 20), dikey = UmitStil.dp(c, 12);
+        t.setPadding(yatay, dikey, yatay, dikey);
+        android.widget.Toast tost = new android.widget.Toast(c.getApplicationContext());
+        tost.setDuration(sure);
+        tost.setView(t);
+        return tost;
+    }
+
+    public static android.app.AlertDialog goster(android.app.AlertDialog.Builder kurucu) {
+        android.app.AlertDialog d = kurucu.show();
+        boya((android.app.Dialog) d);
+        return d;
+    }
+
+    /** Her tür pencere: zemin, başlık, yazılar, düğmeler, simge ve liste. */
+    public static void boya(android.app.Dialog d) {
         Window w = d.getWindow();
         if (w == null) return;
         Context c = d.getContext();
@@ -333,8 +370,14 @@ public final class UmitTema {
             sekil(c, karistir(zemin(), vurgu(), 0.07f), saydam(vurgu(), 0x55), 28), UmitStil.dp(c, 16)));
         boya(w.getDecorView());
         TextView baslik = d.findViewById(androidx.appcompat.R.id.alertTitle);
+        if (baslik == null) // Android'in kendi AlertDialog'u
+            baslik = d.findViewById(c.getResources().getIdentifier("alertTitle", "id", "android"));
         if (baslik != null) baslik.setTextColor(vurgu());
-        ListView liste = d.getListView();
+        View simge = d.findViewById(android.R.id.icon);
+        if (simge instanceof android.widget.ImageView) ((android.widget.ImageView) simge).setColorFilter(vurgu());
+        ListView liste = null;
+        if (d instanceof AlertDialog) liste = ((AlertDialog) d).getListView();
+        else if (d instanceof android.app.AlertDialog) liste = ((android.app.AlertDialog) d).getListView();
         if (liste != null) {
             liste.setSelector(new ColorDrawable(saydam(vurgu(), 0x22)));
             // Liste satırları sonradan oluşturulur ve geri dönüştürülür
@@ -342,6 +385,23 @@ public final class UmitTema {
                 @Override public void onChildViewAdded(View ust, View alt) { boya(alt); }
                 @Override public void onChildViewRemoved(View ust, View alt) { }
             });
+        }
+    }
+
+    /** Düğme dalgası, imleç ve seçim rengi de Android temasındaki sabit renkte kalmasın. */
+    private static void ayrinti(TextView t) {
+        if (t instanceof Button && t.getBackground() instanceof RippleDrawable)
+            ((RippleDrawable) t.getBackground().mutate()).setColor(ColorStateList.valueOf(saydam(vurgu(), 0x44)));
+        if (t instanceof android.widget.CheckedTextView)
+            ((android.widget.CheckedTextView) t).setCheckMarkTintList(ColorStateList.valueOf(vurgu()));
+        if (t instanceof EditText) {
+            t.setHighlightColor(saydam(vurgu(), 0x55));
+            if (android.os.Build.VERSION.SDK_INT >= 29) {
+                Drawable[] parcalar = {t.getTextCursorDrawable(), t.getTextSelectHandle(),
+                    t.getTextSelectHandleLeft(), t.getTextSelectHandleRight()};
+                for (Drawable p : parcalar)
+                    if (p != null) p.mutate().setTint(vurgu());
+            }
         }
     }
 }

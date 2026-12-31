@@ -57,7 +57,7 @@ public class UmitEditorActivity extends AppCompatActivity {
                 .decode(ByteBuffer.wrap(veri)).toString();
             if (icerik.indexOf(0) >= 0) throw new IOException(UmitDil.c("Bu bir metin dosyası değil"));
         } catch (IOException e) {
-            Toast.makeText(this, UmitDil.c("Açılamadı:") + " " + e.getMessage(), Toast.LENGTH_LONG).show();
+            com.termux.app.umit.UmitTema.tost(this, UmitDil.c("Açılamadı:") + " " + e.getMessage(), Toast.LENGTH_LONG).show();
             finish();
             return;
         }
@@ -104,10 +104,10 @@ public class UmitEditorActivity extends AppCompatActivity {
         try (OutputStream o = new FileOutputStream(dosya)) {
             o.write(metin.getText().toString().getBytes(StandardCharsets.UTF_8));
             degisti = false;
-            Toast.makeText(this, UmitDil.c("Kaydedildi"), Toast.LENGTH_SHORT).show();
+            com.termux.app.umit.UmitTema.tost(this, UmitDil.c("Kaydedildi"), Toast.LENGTH_SHORT).show();
             return true;
         } catch (IOException e) {
-            Toast.makeText(this, UmitDil.c("Kaydedilemedi:") + " " + e.getMessage(), Toast.LENGTH_LONG).show();
+            com.termux.app.umit.UmitTema.tost(this, UmitDil.c("Kaydedilemedi:") + " " + e.getMessage(), Toast.LENGTH_LONG).show();
             return false;
         }
     }

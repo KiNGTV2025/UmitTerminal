@@ -699,7 +699,7 @@ public class TermuxTerminalViewClient extends TermuxTerminalViewClientBase {
 
         LinkedHashSet<CharSequence> urlSet = TermuxUrlUtils.extractUrls(text);
         if (urlSet.isEmpty()) {
-            new AlertDialog.Builder(mActivity).setMessage(R.string.title_select_url_none_found).show();
+            com.termux.app.umit.UmitTema.goster(new AlertDialog.Builder(mActivity).setMessage(R.string.title_select_url_none_found));
             return;
         }
 
@@ -724,6 +724,7 @@ public class TermuxTerminalViewClient extends TermuxTerminalViewClientBase {
         });
 
         dialog.show();
+        com.termux.app.umit.UmitTema.boya(dialog);
     }
 
     public void reportIssueFromTranscript() {

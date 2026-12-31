@@ -38,6 +38,7 @@ public class ShareUtils {
      */
     public static void openSystemAppChooser(final Context context, final Intent intent, final String title) {
         if (context == null) return;
+        if (PencereKancasi.secici(context, intent, title)) return;
 
         final Intent chooserIntent = new Intent(Intent.ACTION_CHOOSER);
         chooserIntent.putExtra(Intent.EXTRA_INTENT, intent);

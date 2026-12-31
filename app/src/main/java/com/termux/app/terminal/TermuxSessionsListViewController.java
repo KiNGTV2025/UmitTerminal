@@ -104,13 +104,12 @@ public class TermuxSessionsListViewController extends ArrayAdapter<TermuxSession
     public boolean onItemLongClick(AdapterView<?> parent, View view, int position, long id) {
         final TermuxSession selectedSession = getItem(position);
         TerminalSession session = selectedSession.getTerminalSession();
-        new androidx.appcompat.app.AlertDialog.Builder(mActivity)
+        com.termux.app.umit.UmitTema.goster(new androidx.appcompat.app.AlertDialog.Builder(mActivity)
             .setTitle(com.termux.app.umit.UmitDil.c("Oturum") + " " + (position + 1))
             .setMessage(com.termux.app.umit.UmitDil.c("Bu oturum silinsin mi? Çalışan işlem sonlandırılır."))
             .setPositiveButton(com.termux.app.umit.UmitDil.c("Sil"), (d, w) -> mActivity.getTermuxTerminalSessionClient().oturumuSil(session))
             .setNeutralButton(com.termux.app.umit.UmitDil.c("Yeniden adlandır"), (d, w) -> mActivity.getTermuxTerminalSessionClient().renameSession(session))
-            .setNegativeButton(com.termux.app.umit.UmitDil.c("İptal"), null)
-            .show();
+            .setNegativeButton(com.termux.app.umit.UmitDil.c("İptal"), null));
         return true;
     }
 

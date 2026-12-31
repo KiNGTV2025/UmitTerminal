@@ -235,6 +235,6 @@ public class UmitDosyaActivity extends AppCompatActivity {
     }
 
     private void mesaj(String m) {
-        Toast.makeText(this, UmitDil.c(m), Toast.LENGTH_LONG).show();
+        com.termux.app.umit.UmitTema.tost(this, UmitDil.c(m), Toast.LENGTH_LONG).show();
     }
 }

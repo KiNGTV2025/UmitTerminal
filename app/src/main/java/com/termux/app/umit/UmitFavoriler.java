@@ -52,7 +52,7 @@ final class UmitFavoriler {
         JSONArray a = oku(c);
         ekleDiziye(a, ad, komut, false);
         yaz(c, a);
-        Toast.makeText(c, UmitDil.c("Favorilere eklendi"), Toast.LENGTH_SHORT).show();
+        com.termux.app.umit.UmitTema.tost(c, UmitDil.c("Favorilere eklendi"), Toast.LENGTH_SHORT).show();
     }
 
     static void goster(TermuxActivity activity) {

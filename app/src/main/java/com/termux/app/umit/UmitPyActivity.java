@@ -54,7 +54,7 @@ public class UmitPyActivity extends AppCompatActivity {
         if (savedInstanceState != null) return; // seçici veya onay penceresi zaten açıktı
 
         if (!new File(TermuxConstants.TERMUX_BIN_PREFIX_DIR_PATH, "python").exists()) {
-            Toast.makeText(this, UmitDil.c("Önce kurulum tamamlanmalı, sonra tekrar deneyin."), Toast.LENGTH_LONG).show();
+            com.termux.app.umit.UmitTema.tost(this, UmitDil.c("Önce kurulum tamamlanmalı, sonra tekrar deneyin."), Toast.LENGTH_LONG).show();
             startActivity(new Intent(this, TermuxActivity.class));
             finish();
             return;
@@ -266,7 +266,7 @@ public class UmitPyActivity extends AppCompatActivity {
     }
 
     private void hata(String mesaj) {
-        Toast.makeText(this, mesaj, Toast.LENGTH_LONG).show();
+        com.termux.app.umit.UmitTema.tost(this, mesaj, Toast.LENGTH_LONG).show();
         finish();
     }
 }

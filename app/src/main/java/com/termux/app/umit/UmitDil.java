@@ -68,7 +68,7 @@ public final class UmitDil {
                 d.dismiss();
                 UmitMotd.yaz(a); // açılış yazısı ve betikler de yeni dilde
                 // Ekrandaki açılış yazısı eski dilde kalır; kullanıcı bilgilendirilir
-                android.widget.Toast.makeText(a.getApplicationContext(),
+                com.termux.app.umit.UmitTema.tost(a.getApplicationContext(),
                     c("Açılış yazısını yeni dilde görmek için yeni bir oturum açın. Ekrandaki eski yazı kendiliğinden değişmez."),
                     android.widget.Toast.LENGTH_LONG).show();
                 a.recreate();

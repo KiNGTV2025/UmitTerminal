@@ -119,7 +119,7 @@ public class UmitGuncelleme extends AppCompatActivity {
     }
 
     private static void bildir(Activity a, String mesaj) {
-        a.runOnUiThread(() -> Toast.makeText(a, UmitDil.c(mesaj), Toast.LENGTH_LONG).show());
+        a.runOnUiThread(() -> com.termux.app.umit.UmitTema.tost(a, UmitDil.c(mesaj), Toast.LENGTH_LONG).show());
     }
 
     private static HttpURLConnection baglan(String adres) throws Exception {
@@ -565,7 +565,7 @@ public class UmitGuncelleme extends AppCompatActivity {
             startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(adres)));
             finish();
         } catch (Exception e) {
-            Toast.makeText(this, UmitDil.c("Tarayıcı açılamadı"), Toast.LENGTH_LONG).show();
+            com.termux.app.umit.UmitTema.tost(this, UmitDil.c("Tarayıcı açılamadı"), Toast.LENGTH_LONG).show();
         }
     }
 

@@ -31,6 +31,8 @@ public class TermuxApplication extends Application {
             System.exit(1);
         }
 
+        com.termux.shared.interact.PencereKancasi.ayarla(new com.termux.app.umit.UmitKanca());
+
         Context context = getApplicationContext();
 
         // Set crash handler for the app

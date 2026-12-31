@@ -250,7 +250,7 @@ public final class UmitGorunum {
     }
 
     private static void hata(Context c, Exception e) {
-        Toast.makeText(c, UmitDil.c("Yapılamadı:") + " " + e.getMessage(), Toast.LENGTH_LONG).show();
+        com.termux.app.umit.UmitTema.tost(c, UmitDil.c("Yapılamadı:") + " " + e.getMessage(), Toast.LENGTH_LONG).show();
     }
 
     /** İlk değişiklikten önceki dosya .yedek adıyla saklanır. */

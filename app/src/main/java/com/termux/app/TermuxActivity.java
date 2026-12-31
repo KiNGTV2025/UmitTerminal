@@ -644,7 +644,7 @@ public final class TermuxActivity extends AppCompatActivity implements ServiceCo
     public void showToast(String text, boolean longDuration) {
         if (text == null || text.isEmpty()) return;
         if (mLastToast != null) mLastToast.cancel();
-        mLastToast = Toast.makeText(TermuxActivity.this, text, longDuration ? Toast.LENGTH_LONG : Toast.LENGTH_SHORT);
+        mLastToast = com.termux.app.umit.UmitTema.tost(TermuxActivity.this, text, longDuration ? Toast.LENGTH_LONG : Toast.LENGTH_SHORT);
         mLastToast.setGravity(Gravity.TOP, 0, 0);
         mLastToast.show();
     }
@@ -750,7 +750,7 @@ public final class TermuxActivity extends AppCompatActivity implements ServiceCo
             session.finishIfRunning();
         });
         b.setNegativeButton(android.R.string.no, null);
-        b.show();
+        com.termux.app.umit.UmitTema.goster(b);
     }
 
     private void onResetTerminalSession(TerminalSession session) {
@@ -771,10 +771,10 @@ public final class TermuxActivity extends AppCompatActivity implements ServiceCo
         } catch (ActivityNotFoundException | IllegalArgumentException e) {
             // The startActivity() call is not documented to throw IllegalArgumentException.
             // However, crash reporting shows that it sometimes does, so catch it here.
-            new AlertDialog.Builder(this).setMessage(getString(R.string.error_styling_not_installed))
+            com.termux.app.umit.UmitTema.goster(new AlertDialog.Builder(this).setMessage(getString(R.string.error_styling_not_installed))
                 .setPositiveButton(R.string.action_styling_install,
                     (dialog, which) -> ActivityUtils.startActivity(this, new Intent(Intent.ACTION_VIEW, Uri.parse(TermuxConstants.TERMUX_STYLING_FDROID_PACKAGE_URL))))
-                .setNegativeButton(android.R.string.cancel, null).show();
+                .setNegativeButton(android.R.string.cancel, null));
         }
     }
     private void toggleKeepScreenOn() {
@@ -987,6 +987,13 @@ public final class TermuxActivity extends AppCompatActivity implements ServiceCo
         }
 
         com.termux.app.umit.UmitTema.cerceve(findViewById(R.id.activity_termux_root_view));
+
+        if (android.os.Build.VERSION.SDK_INT >= 29) {
+            android.graphics.drawable.GradientDrawable tutamac = new android.graphics.drawable.GradientDrawable();
+            tutamac.setColor((vurgu & 0x00FFFFFF) | 0x99000000);
+            tutamac.setSize(Math.round(8 * dp), Math.round(48 * dp));
+            mTerminalView.setVerticalScrollbarThumbDrawable(tutamac);
+        }
 
         View cekmece = findViewById(R.id.left_drawer);
         cekmece.setBackgroundColor(com.termux.app.umit.UmitTema.zemin());

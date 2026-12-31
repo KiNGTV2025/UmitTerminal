@@ -67,6 +67,7 @@ public final class TextInputDialogUtils {
         dialogHolder[0] = builder.create();
         dialogHolder[0].setCanceledOnTouchOutside(false);
         dialogHolder[0].show();
+        com.termux.shared.interact.PencereKancasi.uygula(dialogHolder[0]);
     }
 
 }

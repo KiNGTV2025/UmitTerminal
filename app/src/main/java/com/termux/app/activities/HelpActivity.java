@@ -40,6 +40,12 @@ public final class HelpActivity extends AppCompatActivity {
         mWebView = new WebView(this);
         WebSettings settings = mWebView.getSettings();
         settings.setCacheMode(WebSettings.LOAD_NO_CACHE);
+        // Sayfayı tema renklerine boyamak için; dış bağlantılar tarayıcıda açılır
+        settings.setJavaScriptEnabled(true);
+        com.termux.app.umit.UmitTema.cubuklar(getWindow());
+        progressLayout.setBackgroundColor(com.termux.app.umit.UmitTema.zemin());
+        com.termux.app.umit.UmitTema.boya(progressBar);
+        mWebView.setBackgroundColor(com.termux.app.umit.UmitTema.zemin());
         setContentView(progressLayout);
         mWebView.clearCache(true);
 
@@ -64,10 +70,21 @@ public final class HelpActivity extends AppCompatActivity {
 
             @Override
             public void onPageFinished(WebView view, String url) {
-                setContentView(mWebView);
+                String zemin = renk(com.termux.app.umit.UmitTema.zemin());
+                String yazi = renk(com.termux.app.umit.UmitTema.yazi());
+                String vurgu = renk(com.termux.app.umit.UmitTema.vurgu());
+                String css = "*{background-color:" + zemin + "!important;background-image:none!important;color:"
+                    + yazi + "!important;border-color:" + vurgu + "!important}a,a *,h1,h2,h3,h1 *,h2 *,h3 *{color:"
+                    + vurgu + "!important}";
+                view.evaluateJavascript("(function(){var s=document.createElement('style');s.textContent='" + css
+                    + "';document.head.appendChild(s)})()", sonuc -> setContentView(mWebView));
             }
         });
         mWebView.loadUrl(TermuxConstants.TERMUX_WIKI_URL);
+    }
+
+    private static String renk(int r) {
+        return String.format("#%06X", r & 0xFFFFFF);
     }
 
     @Override

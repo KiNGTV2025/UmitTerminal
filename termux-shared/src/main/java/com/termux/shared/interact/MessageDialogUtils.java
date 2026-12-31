@@ -87,6 +87,7 @@ public class MessageDialogUtils {
             button = dialog.getButton(AlertDialog.BUTTON_NEGATIVE);
             if (button != null)
                 button.setTextColor(Color.BLACK);
+            PencereKancasi.uygula(dialog); // siyah düğme yazısının üzerine tema rengi
         });
 
         dialog.show();
