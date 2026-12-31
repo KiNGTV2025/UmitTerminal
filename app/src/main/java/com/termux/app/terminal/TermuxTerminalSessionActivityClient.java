@@ -544,6 +544,11 @@ public class TermuxTerminalSessionActivityClient extends TermuxTerminalSessionCl
                 mActivity.getTerminalView().setBackgroundResource(com.termux.R.drawable.umit_arkaplan);
 
             final Typeface newTypeface = (fontFile.exists() && fontFile.length() > 0) ? Typeface.createFromFile(fontFile) : Typeface.MONOSPACE;
+            com.termux.view.TerminalRenderer.ceviriler.clear();
+            for (String[] c : com.termux.view.TerminalRenderer.SOZLUK) {
+                String karsilik = com.termux.app.umit.UmitDil.c(c[1]);
+                if (!karsilik.equals(c[0])) com.termux.view.TerminalRenderer.ceviriler.put(c[0], karsilik);
+            }
             com.termux.app.umit.UmitTema.belirginRenkler(TerminalColors.COLOR_SCHEME.mDefaultColors);
             if (mActivity.getCurrentSession() != null && mActivity.getCurrentSession().getEmulator() != null)
                 mActivity.getCurrentSession().getEmulator().mColors.reset();

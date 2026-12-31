@@ -57,7 +57,9 @@ public final class UmitDil {
         return p != null ? p[secili] : tr;
     }
 
-    static boolean turkce() { return secili == 0; }
+    static String kod() { return KODLAR[secili]; }
+
+    public static boolean turkce() { return secili == 0; }
 
     static void sec(Activity a) {
         UmitTema.goster(new AlertDialog.Builder(a)

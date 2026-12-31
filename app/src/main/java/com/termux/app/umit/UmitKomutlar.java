@@ -30,11 +30,12 @@ public final class UmitKomutlar {
     private static final String[] KATEGORILER = {"Kurulum", "Paketler", "Dosyalar", "Python", "Git ve ağ", "Sistem"};
 
     private static final String[] MERKEZ = {"Favoriler", "Dosyalar", "Görünüm",
-        "Kurulum", "Paketler", "Komutlar", "Python", "Git ve ağ", "Sistem"};
+        "Kurulum", "Paketler", "Komutlar", "Python", "Git ve ağ", "Sistem", "Çevir"};
     private static final int[] SIMGELER = {
         R.drawable.ic_merkez_favori, R.drawable.ic_merkez_dosya, R.drawable.ic_merkez_gorunum,
         R.drawable.ic_merkez_kurulum, R.drawable.ic_merkez_paket, R.drawable.ic_merkez_komut,
-        R.drawable.ic_merkez_python, R.drawable.ic_merkez_git, R.drawable.ic_merkez_sistem};
+        R.drawable.ic_merkez_python, R.drawable.ic_merkez_git, R.drawable.ic_merkez_sistem,
+        R.drawable.ic_merkez_komut};
 
     private static final String[][][] KOMUTLAR = {
         {
@@ -131,6 +132,7 @@ public final class UmitKomutlar {
                 if (sira == 0) UmitFavoriler.goster(activity);
                 else if (sira == 1) activity.startActivity(new Intent(activity, UmitDosyaActivity.class));
                 else if (sira == 2) UmitGorunum.goster(activity);
+                else if (sira == 9) UmitCevir.sor(activity);
                 else kategori(activity, sira - 3);
             });
             LinearLayout.LayoutParams yer = new LinearLayout.LayoutParams(0, UmitStil.dp(activity, 104), 1);

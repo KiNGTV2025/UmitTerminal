@@ -90,6 +90,30 @@ public final class TerminalRenderer {
     /** Çizilen satırın varsayılan renkli yazısına uygulanacak palet sırası; -1: değiştirme. */
     private int mSatirRengi = -1;
 
+    /** Seçili dil İngilizce değilse sık İngilizce mesajlar ekranda o dilde çizilir. Metnin kendisi değişmez. */
+    public static final String[][] SOZLUK = {
+        {"Reading package lists... Done", "Paket listeleri okundu"},
+        {"Building dependency tree... Done", "Bağımlılık ağacı oluşturuldu"},
+        {"Reading state information... Done", "Durum bilgisi okundu"},
+        {"Calculating upgrade... Done", "Yükseltme hesaplandı"},
+        {"All packages are up to date.", "Tüm paketler güncel."},
+        {"Checking availability of current mirror:", "Mevcut sunucu kontrol ediliyor:"},
+        {"The following packages will be REMOVED:", "Şu paketler KALDIRILACAK:"},
+        {"The following NEW packages will be installed:", "Şu YENİ paketler kurulacak:"},
+        {"The following packages will be upgraded:", "Şu paketler yükseltilecek:"},
+        {"Use 'apt autoremove' to remove them.", "Silmek için: apt autoremove"},
+        {"Do you want to continue? [Y/n]", "Devam edilsin mi? [Y/n]"},
+        {"Abort.", "İptal edildi."},
+    };
+
+    /** İngilizce mesaj -> gösterilecek karşılığı; uygulama doldurur. */
+    public static final java.util.Map<String, String> ceviriler = new java.util.HashMap<>();
+
+    private static String cevir(String satir) {
+        String s = satir.trim();
+        return ceviriler.get(s);
+    }
+
     /** Render the terminal to a canvas with at a specified row scroll, and an optional rectangular selection. */
     public final void render(TerminalEmulator mEmulator, Canvas canvas, int topRow,
                              int selectionY1, int selectionY2, int selectionX1, int selectionX2) {
@@ -122,6 +146,18 @@ public final class TerminalRenderer {
             final int charsUsedInLine = lineObject.getSpaceUsed();
             final String satir = new String(line, 0, charsUsedInLine);
             mSatirRengi = HATA.matcher(satir).find() ? 9 : TAMAM.matcher(satir).find() ? 10 : -1;
+            // İmleç ya da seçim bu satırdaysa özgün metin gösterilir
+            final String ceviri = (cursorX < 0 && selx1 < 0 && !reverseVideo) ? cevir(satir) : null;
+            if (ceviri != null) {
+                mTextPaint.setColor(palette[TextStyle.COLOR_INDEX_FOREGROUND]);
+                mTextPaint.setFakeBoldText(false);
+                mTextPaint.setUnderlineText(false);
+                mTextPaint.setTextSkewX(0.f);
+                mTextPaint.setStrikeThruText(false);
+                canvas.drawText(ceviri, 0, Math.min(ceviri.length(), columns), 0,
+                    heightOffset - mFontLineSpacingAndAscent, mTextPaint);
+                continue;
+            }
 
             long lastRunStyle = 0;
             boolean lastRunInsideCursor = false;
