@@ -1,0 +1,229 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<!DOCTYPE resources [
+    <!ENTITY TERMUX_PACKAGE_NAME "com.umterm">
+    <!ENTITY TERMUX_APP_NAME "ÜmitTerminal">
+    <!ENTITY TERMUX_API_APP_NAME "Termux:API">
+    <!ENTITY TERMUX_BOOT_APP_NAME "Termux:Boot">
+    <!ENTITY TERMUX_FLOAT_APP_NAME "Termux:Float">
+    <!ENTITY TERMUX_STYLING_APP_NAME "Termux:Styling">
+    <!ENTITY TERMUX_TASKER_APP_NAME "Termux:Tasker">
+    <!ENTITY TERMUX_WIDGET_APP_NAME "Termux:Widget">
+    ]>
+
+<resources>
+    <string name="umit_py_ac">▶ PY Aç</string>
+    <string name="umit_menu">Menü</string>
+
+    <string name="umit_py_calistir">PY Çalıştır</string>
+
+    <string name="application_name">&TERMUX_APP_NAME;</string>
+    <string name="shared_user_label">ÜmitTerminal kullanıcısı</string>
+
+
+
+    <!-- Termux RUN_COMMAND permission -->
+    <string name="permission_run_command_label">ÜmitTerminal içinde komut çalıştırma</string>
+    <string name="permission_run_command_description">ÜmitTerminal ortamında komut çalıştırır ve dosyalara erişir</string>
+
+
+
+    <!-- Termux Bootstrap Packages Installation -->
+    <string name="bootstrap_installer_body">Sistem paketleri kuruluyor…</string>
+    <string name="bootstrap_error_title">Kurulum yapılamadı</string>
+    <string name="bootstrap_error_body">Sistem paketleri kurulamadı.</string>
+    <string name="bootstrap_error_abort">İptal</string>
+    <string name="bootstrap_error_try_again">Tekrar dene</string>
+    <string name="bootstrap_error_not_primary_user_message">ÜmitTerminal yalnızca birincil kullanıcıda çalışır.\nGerekli kurulum yolu:\n%1$s</string>
+    <string name="bootstrap_error_installed_on_portable_sd">ÜmitTerminal çıkarılabilir SD karta kurulamaz.\nGerekli kurulum yolu:\n%1$s</string>
+
+
+
+    <!-- Terminal Sidebar and Shortcuts -->
+    <string name="action_new_session">Yeni oturum</string>
+    <string name="action_new_session_failsafe">Güvenli mod</string>
+    <string name="title_max_terminals_reached">Oturum sınırına ulaşıldı</string>
+    <string name="msg_max_terminals_reached">Yenisini açmadan önce mevcut oturumlardan birini kapatın.</string>
+
+    <string name="title_rename_session">Oturum adı</string>
+    <string name="action_rename_session_confirm">Kaydet</string>
+    <string name="title_create_named_session">Adlandırılmış yeni oturum</string>
+    <string name="action_create_named_session_confirm">Oluştur</string>
+
+    <string name="action_toggle_soft_keyboard">Klavye</string>
+
+    <string name="msg_enabling_terminal_toolbar">Tuş çubuğu açılıyor</string>
+    <string name="msg_disabling_terminal_toolbar">Tuş çubuğu kapatılıyor</string>
+
+
+
+    <!-- Terminal Popup -->
+    <string name="action_select_url">Bağlantı seç</string>
+    <string name="title_select_url_dialog">Kopyalamak için dokunun, açmak için basılı tutun</string>
+    <string name="title_select_url_none_found">Terminalde bağlantı bulunamadı.</string>
+    <string name="msg_select_url_copied_to_clipboard">Bağlantı panoya kopyalandı</string>
+
+    <string name="action_share_transcript">Terminal dökümünü paylaş</string>
+    <string name="title_share_transcript">Terminal dökümü</string>
+    <string name="title_share_transcript_with">Dökümü gönder:</string>
+
+    <string name="action_share_selected_text">Seçili metni paylaş</string>
+    <string name="title_share_selected_text">Terminal metni</string>
+    <string name="title_share_selected_text_with">Seçili metni gönder:</string>
+
+    <string name="action_autofill_username">Kullanıcı adını doldur</string>
+    <string name="action_autofill_password">Parolayı doldur</string>
+
+    <string name="action_reset_terminal">Sıfırla</string>
+    <string name="msg_terminal_reset">Terminal sıfırlandı</string>
+
+    <string name="action_kill_process">İşlemi sonlandır (%d)</string>
+    <string name="title_confirm_kill_process">Bu oturum sonlandırılsın mı?</string>
+
+    <string name="action_style_terminal">Görünüm</string>
+    <string name="action_toggle_keep_screen_on">Ekranı açık tut</string>
+    <string name="action_open_help">Yardım</string>
+    <string name="action_open_settings">Ayarlar</string>
+
+    <string name="action_report_issue">Sorun bildir</string>
+    <string name="msg_generating_report">Rapor hazırlanıyor</string>
+    <string name="msg_add_termux_debug_info">Rapora hata ayıklama bilgisi eklensin mi?</string>
+
+    <string name="error_styling_not_installed">Görünüm eklentisi kurulu değil.</string>
+    <string name="action_styling_install">Kur</string>
+
+
+
+    <!-- Termux Notifications -->
+    <string name="notification_action_exit">Çıkış</string>
+    <string name="notification_action_wake_lock">Uyanık tut</string>
+    <string name="notification_action_wake_unlock">Uyanık tutmayı bırak</string>
+
+
+
+    <!-- TermuxService -->
+    <string name="error_display_over_other_apps_permission_not_granted_to_start_terminal">Arka planda oturum başlatmak için Ayarlar → Uygulamalar → ÜmitTerminal bölümünden \"Diğer uygulamaların üzerinde göster\" iznini verin.</string>
+    <string name="error_termux_service_invalid_execution_command_runner">Invalid execution command runner to TermuxService: `%1$s`</string>
+    <string name="error_termux_service_unsupported_execution_command_runner">Unsupported execution command runner to TermuxService: `%1$s`</string>
+    <string name="error_termux_service_unsupported_execution_command_shell_create_mode">Unsupported execution command shell create mode to TermuxService: `%1$s`</string>
+    <string name="error_termux_service_execution_command_shell_name_unset">Shell name not set but `%1$s` shell create mode passed</string>
+
+
+
+    <!-- Termux RunCommandService -->
+    <string name="error_run_command_service_invalid_intent_action">Invalid intent action to RunCommandService: `%1$s`</string>
+    <string name="error_run_command_service_invalid_execution_command_runner">Invalid execution command runner to RunCommandService: `%1$s`</string>
+    <string name="error_run_command_service_mandatory_extra_missing">Mandatory extra missing to RunCommandService: \"%1$s\"</string>
+    <string name="error_run_command_service_api_help">Visit %1$s for more info on RUN_COMMAND Intent usage.</string>
+
+
+
+    <!-- Termux File Receiver -->
+    <string name="title_file_received">Dosyayı ~/downloads/ içine kaydet</string>
+    <string name="action_file_received_edit">Düzenle</string>
+    <string name="action_file_received_open_directory">Klasörü aç</string>
+
+
+
+    <!-- Miscellaneous -->
+    <string name="error_termux_service_start_failed_general">Terminal hizmeti başlatılamadı.</string>
+    <string name="error_termux_service_start_failed_bg">Android kısıtlaması nedeniyle hizmet arka planda başlatılamadı.</string>
+
+
+
+    <!-- Termux Settings -->
+    <string name="title_activity_termux_settings">ÜmitTerminal Ayarları</string>
+
+    <!-- Termux App Preferences -->
+    <string name="termux_preferences_title">&TERMUX_APP_NAME;</string>
+    <string name="termux_preferences_summary">ÜmitTerminal uygulama tercihleri</string>
+
+        <!-- Debugging Preferences -->
+        <string name="termux_debugging_preferences_title">Hata ayıklama</string>
+        <string name="termux_debugging_preferences_summary">Hata ayıklama tercihleri</string>
+
+            <!-- Logging Category -->
+            <string name="termux_logging_header">Günlük kaydı</string>
+
+                <!-- Log Level -->
+                <string name="termux_log_level_title">Günlük düzeyi</string>
+
+                <!-- Terminal View Key Logging -->
+                <string name="termux_terminal_view_key_logging_enabled_title">Tuş günlüğü</string>
+                <string name="termux_terminal_view_key_logging_enabled_off">Tuşlar günlüğe yazılmaz. (Varsayılan)</string>
+                <string name="termux_terminal_view_key_logging_enabled_on">Tuşlar günlüğe yazılır. Performansı düşürebilir.</string>
+
+                <!-- Plugin Error Notifications -->
+                <string name="termux_plugin_error_notifications_enabled_title">Eklenti hata bildirimleri</string>
+                <string name="termux_plugin_error_notifications_enabled_off">Eklenti hataları bildirilmez.</string>
+                <string name="termux_plugin_error_notifications_enabled_on">Eklenti hataları bildirilir. (Varsayılan)</string>
+
+                <!-- Crash Report Notifications -->
+                <string name="termux_crash_report_notifications_enabled_title">Çökme raporu bildirimleri</string>
+                <string name="termux_crash_report_notifications_enabled_off">Çökme raporu bildirilmez.</string>
+                <string name="termux_crash_report_notifications_enabled_on">Çökme raporu bildirilir. (Varsayılan)</string>
+
+
+        <!-- Terminal IO Preferences -->
+        <string name="termux_terminal_io_preferences_title">Terminal giriş/çıkış</string>
+        <string name="termux_terminal_io_preferences_summary">Giriş/çıkış tercihleri</string>
+
+            <!-- Keyboard Category -->
+            <string name="termux_keyboard_header">Klavye</string>
+
+                <!-- Soft Keyboard -->
+                <string name="termux_soft_keyboard_enabled_title">Ekran klavyesi</string>
+                <string name="termux_soft_keyboard_enabled_off">Ekran klavyesi kapalı.</string>
+                <string name="termux_soft_keyboard_enabled_on">Ekran klavyesi açık. (Varsayılan)</string>
+
+                <!-- Soft Keyboard Only If No Hardware-->
+                <string name="termux_soft_keyboard_enabled_only_if_no_hardware_title">Yalnızca fiziksel klavye yoksa</string>
+                <string name="termux_soft_keyboard_enabled_only_if_no_hardware_off">Fiziksel klavye bağlı olsa da ekran klavyesi açılır. (Varsayılan)</string>
+                <string name="termux_soft_keyboard_enabled_only_if_no_hardware_on">Ekran klavyesi yalnızca fiziksel klavye yokken açılır.</string>
+
+
+        <!-- Terminal View Preferences -->
+        <string name="termux_terminal_view_preferences_title">Terminal görünümü</string>
+        <string name="termux_terminal_view_preferences_summary">Görünüm tercihleri</string>
+
+            <!-- View Category -->
+            <string name="termux_terminal_view_view_header">Görünüm</string>
+
+                <!-- Terminal View Margin Adjustment -->
+                <string name="termux_terminal_view_terminal_margin_adjustment_title">Kenar boşluğu ayarı</string>
+                <string name="termux_terminal_view_terminal_margin_adjustment_off">Kenar boşluğu ayarı kapalı.</string>
+                <string name="termux_terminal_view_terminal_margin_adjustment_on">Klavyenin terminali kapatmasını önler. Ekran titrerse kapatın. (Varsayılan)</string>
+
+
+
+    <!-- Termux:API App Preferences -->
+    <string name="termux_api_preferences_title">&TERMUX_API_APP_NAME;</string>
+    <string name="termux_api_preferences_summary">Preferences for &TERMUX_API_APP_NAME; app</string>
+
+
+
+    <!-- Termux:Float App Preferences -->
+    <string name="termux_float_preferences_title">&TERMUX_FLOAT_APP_NAME;</string>
+    <string name="termux_float_preferences_summary">Preferences for &TERMUX_FLOAT_APP_NAME; app</string>
+
+
+
+    <!-- Termux:Tasker App Preferences -->
+    <string name="termux_tasker_preferences_title">&TERMUX_TASKER_APP_NAME;</string>
+    <string name="termux_tasker_preferences_summary">Preferences for &TERMUX_TASKER_APP_NAME; app</string>
+
+
+
+    <!-- Termux:Widget App Preferences -->
+    <string name="termux_widget_preferences_title">&TERMUX_WIDGET_APP_NAME;</string>
+    <string name="termux_widget_preferences_summary">Preferences for &TERMUX_WIDGET_APP_NAME; app</string>
+
+
+
+    <!-- About Preference -->
+    <string name="about_preference_title">Hakkında</string>
+
+    <!-- Donate Preference -->
+    <string name="donate_preference_title">Bağış yap</string>
+
+</resources>

@@ -1,0 +1,177 @@
+package com.termux.app.umit;
+
+import android.app.Activity;
+import android.content.Intent;
+import android.database.Cursor;
+import android.net.Uri;
+import android.os.Bundle;
+import android.os.Environment;
+import android.provider.DocumentsContract;
+import android.provider.OpenableColumns;
+import android.widget.Toast;
+
+import androidx.appcompat.app.AlertDialog;
+import androidx.appcompat.app.AppCompatActivity;
+
+import com.termux.app.TermuxActivity;
+import com.termux.app.TermuxService;
+import com.termux.shared.net.uri.UriUtils;
+import com.termux.shared.termux.TermuxConstants;
+import com.termux.shared.termux.TermuxConstants.TERMUX_APP.TERMUX_SERVICE;
+
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.util.Locale;
+
+/** Seçilen, paylaşılan veya "birlikte aç" ile gelen .py dosyasını yeni bir oturumda çalıştırır. */
+public class UmitPyActivity extends AppCompatActivity {
+
+    private static final int DOSYA_SEC = 1;
+
+    /** $1 dosya yoludur; yol komut metnine gömülmez. */
+    private static final String CALISTIR =
+        "trap : INT; python \"$1\"; kod=$?; trap - INT; " +
+        "echo; echo \"[ÜmitTerminal] çıkış kodu: $kod\"; exec bash -l";
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        if (savedInstanceState != null) return; // seçici veya onay penceresi zaten açıktı
+
+        if (!new File(TermuxConstants.TERMUX_BIN_PREFIX_DIR_PATH, "python").exists()) {
+            Toast.makeText(this, "Önce kurulum tamamlanmalı, sonra tekrar deneyin.", Toast.LENGTH_LONG).show();
+            startActivity(new Intent(this, TermuxActivity.class));
+            finish();
+            return;
+        }
+
+        Intent intent = getIntent();
+        Uri uri = Intent.ACTION_SEND.equals(intent.getAction())
+            ? intent.getParcelableExtra(Intent.EXTRA_STREAM)
+            : intent.getData();
+
+        if (uri != null) {
+            hazirla(uri);
+        } else {
+            Intent sec = new Intent(Intent.ACTION_GET_CONTENT);
+            sec.addCategory(Intent.CATEGORY_OPENABLE);
+            sec.setType("*/*");
+            try {
+                startActivityForResult(Intent.createChooser(sec, "Python dosyasını seçin"), DOSYA_SEC);
+            } catch (Exception e) {
+                hata("Bu cihazda dosya seçici yok. Terminalde: python dosya.py");
+            }
+        }
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode != DOSYA_SEC) return;
+        if (resultCode == Activity.RESULT_OK && data != null && data.getData() != null)
+            hazirla(data.getData());
+        else
+            finish();
+    }
+
+    private void hazirla(Uri uri) {
+        try {
+            File yerel = yerelDosya(uri);
+            String ad = yerel != null ? yerel.getName() : gorunenAd(uri);
+            String kucuk = ad.toLowerCase(Locale.ROOT);
+            if (!kucuk.endsWith(".py") && !kucuk.endsWith(".pyw")) {
+                hata("Bu bir Python dosyası değil: " + ad);
+                return;
+            }
+
+            String aciklama = yerel != null
+                ? yerel.getAbsolutePath()
+                : ad + "\n\nDosya ~/gelen klasörüne kopyalanacak. Yanındaki diğer modüller kopyalanmaz; "
+                    + "yerinde çalıştırmak için terminalde bir kez termux-setup-storage yazın.";
+
+            new AlertDialog.Builder(this)
+                .setTitle("Bu dosya çalıştırılsın mı?")
+                .setMessage(aciklama)
+                .setPositiveButton("Çalıştır", (d, w) -> {
+                    try {
+                        calistir(yerel != null ? yerel : kopyala(uri, ad));
+                    } catch (Exception e) {
+                        hata(String.valueOf(e.getMessage()));
+                    }
+                })
+                .setNegativeButton(android.R.string.cancel, (d, w) -> finish())
+                .setOnCancelListener(d -> finish())
+                .show();
+        } catch (Exception e) {
+            hata(String.valueOf(e.getMessage()));
+        }
+    }
+
+    /** Dosya doğrudan okunabiliyorsa gerçek yolunu döndürür, yoksa null. */
+    private File yerelDosya(Uri uri) {
+        String yol = null;
+        if ("file".equals(uri.getScheme())) {
+            yol = uri.getPath();
+        } else if ("com.android.externalstorage.documents".equals(uri.getAuthority())
+            && DocumentsContract.isDocumentUri(this, uri)) {
+            String[] parca = DocumentsContract.getDocumentId(uri).split(":", 2);
+            if (parca.length == 2 && "primary".equals(parca[0]))
+                yol = new File(Environment.getExternalStorageDirectory(), parca[1]).getPath();
+        }
+        if (yol == null) return null;
+        File dosya = new File(yol);
+        return dosya.isFile() && dosya.canRead() ? dosya : null;
+    }
+
+    private String gorunenAd(Uri uri) {
+        String ad = null;
+        if ("content".equals(uri.getScheme())) {
+            try (Cursor c = getContentResolver().query(uri, new String[]{OpenableColumns.DISPLAY_NAME}, null, null, null)) {
+                if (c != null && c.moveToFirst()) ad = c.getString(0);
+            }
+        }
+        if (ad == null) ad = uri.getLastPathSegment();
+        if (ad == null) ad = "betik.py";
+        return new File(ad).getName();
+    }
+
+    private File kopyala(Uri uri, String ad) throws IOException {
+        File klasor = new File(TermuxConstants.TERMUX_HOME_DIR_PATH, "gelen");
+        if (!klasor.isDirectory() && !klasor.mkdirs())
+            throw new IOException("Klasör oluşturulamadı: " + klasor);
+        File hedef = new File(klasor, ad);
+        try (InputStream in = getContentResolver().openInputStream(uri)) {
+            if (in == null) throw new IOException("Dosya açılamadı");
+            try (OutputStream out = new FileOutputStream(hedef)) {
+                byte[] tampon = new byte[8192];
+                int n;
+                while ((n = in.read(tampon)) != -1) out.write(tampon, 0, n);
+            }
+        }
+        return hedef;
+    }
+
+    private void calistir(File dosya) {
+        Intent i = new Intent(TERMUX_SERVICE.ACTION_SERVICE_EXECUTE,
+            UriUtils.getFileUri(TermuxConstants.TERMUX_BIN_PREFIX_DIR_PATH + "/bash"));
+        i.setClass(this, TermuxService.class);
+        i.putExtra(TERMUX_SERVICE.EXTRA_ARGUMENTS,
+            new String[]{"-l", "-c", CALISTIR, "umitpy", dosya.getAbsolutePath()});
+        i.putExtra(TERMUX_SERVICE.EXTRA_WORKDIR, dosya.getParent());
+        i.putExtra(TERMUX_SERVICE.EXTRA_SHELL_NAME, dosya.getName());
+        // Ekranı kendimiz açıyoruz; böylece "diğer uygulamaların üzerinde göster" izni gerekmez.
+        i.putExtra(TERMUX_SERVICE.EXTRA_SESSION_ACTION, String.valueOf(
+            TERMUX_SERVICE.VALUE_EXTRA_SESSION_ACTION_SWITCH_TO_NEW_SESSION_AND_DONT_OPEN_ACTIVITY));
+        startService(i);
+        startActivity(new Intent(this, TermuxActivity.class));
+        finish();
+    }
+
+    private void hata(String mesaj) {
+        Toast.makeText(this, mesaj, Toast.LENGTH_LONG).show();
+        finish();
+    }
+}

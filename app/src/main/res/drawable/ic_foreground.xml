@@ -1,0 +1,21 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:height="108dp"
+    android:width="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Ü harfi ve imleç -->
+    <path
+        android:strokeColor="#3DDC84"
+        android:strokeWidth="7"
+        android:strokeLineCap="round"
+        android:pathData="M34,45 V60 C34,75 58,75 58,60 V45" />
+    <path
+        android:fillColor="#3DDC84"
+        android:pathData="M34,32 a4,4 0 1,0 8,0 a4,4 0 1,0 -8,0 Z M50,32 a4,4 0 1,0 8,0 a4,4 0 1,0 -8,0 Z" />
+    <path
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="6"
+        android:strokeLineCap="round"
+        android:pathData="M64,70 H78" />
+</vector>
